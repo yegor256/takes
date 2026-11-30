@@ -3,10 +3,10 @@
   cycles: 2
   deleted: 8
   inserted: 8
-  seconds: 302.561325252
+  seconds: 356.673261952
   version: 0.61.1
   what: judges-summary
-  when: 2026-11-29 03:59:06.029493811 Z
+  when: 2026-11-30 04:00:04.558474048 Z
 - _id: 1
   _job: 17792286313
   _time: 2025-09-17 08:57:08.019374483 Z
@@ -76663,18 +76663,18 @@
   _job: 28918418014
   _time: 2026-07-08 04:54:06.887150272 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 821
-  closures_were_checked: 603
+  assignees_were_scanned: 957
+  closures_were_checked: 1346
   earliest_issue_was_found: 1
-  events_were_scanned: 21610175714
+  events_were_scanned: 21681207156
   issues_were_scanned: 0
-  labels_were_scanned: 609
+  labels_were_scanned: 754
   latest_issue_was_found: 1463
   merges_were_scanned: 0
-  min_issue_was_found: 1509
-  min_pull_was_found: 1103
+  min_issue_was_found: 1537
+  min_pull_was_found: 1104
   repository: 28924109
-  types_were_scanned: 1293
+  types_were_scanned: 1867
   what: iterate
   where: github
 - _id: 20665
@@ -88107,18 +88107,6 @@
   since: *191
   what: quality-of-service
   when: 2026-11-27 03:57:14.581539431 Z
-- _id: 21442
-  _job: 112668
-  _time: 2026-11-27 03:57:42.848439106 Z
-  _version: 0.19.16/0.61.1/0.17.23
-  analyzers: 18
-  text: |-
-    The average number of builds per week (220.8) is increasing (R=0.11).
-    The average number of commits per week (10.3) is staying still.
-    The average number of releases per month (0.2) is decreasing (R=-0.28).
-    The average monthly turnover (4.0 developers) is staying still.
-  what: assessment
-  when: 2026-11-27 03:57:42.870368843 Z
 - _id: 21443
   _job: 46104957925
   _time: 2026-11-28 03:55:34.831805751 Z
@@ -88168,9 +88156,79 @@
   _time: 2026-11-29 03:57:59.510813706 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue yegor256/takes#1867 has been earlier opened by @baudoliver7.
+  is_human: 1
   issue: 1867
   repository: 28924109
   what: issue-was-opened
   when: 2026-11-29 00:35:56.000000000 Z
   where: github
   who: 7813046
+- _id: 21447
+  _job: 113285
+  _time: 2026-11-29 03:59:29.345849207 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  analyzers: 18
+  text: |-
+    The average number of builds per week (220.8) is increasing (R=0.11).
+    The average number of commits per week (10.3) is staying still.
+    The average number of releases per month (0.2) is decreasing (R=-0.28).
+    The average monthly turnover (4.0 developers) is staying still.
+  what: assessment
+  when: 2026-11-29 03:59:29.368529931 Z
+- _id: 21448
+  _job: 113285
+  _time: 2026-11-29 03:59:52.010240521 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  ac: 24
+  cost_of_qod: 2.3482471255444626
+  ev: 756
+  pv: 16911
+  qod: 322
+  qod_per_day: 16.45033503262167
+  qod_per_sec: 8.515306712540601e-06
+  start: *3
+  what: earned-value
+  when: 2026-11-29 03:59:52.011288096 Z
+- _id: 21449
+  _job: 46349800115
+  _time: 2026-11-30 03:54:13.171745735 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/takes#1868 has been opened by @baudoliver7.
+  event_id: 21681205607
+  event_type: IssuesEvent
+  is_human: 1
+  issue: 1868
+  repository: 28924109
+  what: issue-was-opened
+  when: 2026-11-30 02:07:17.000000000 Z
+  where: github
+  who: 7813046
+- _id: 21450
+  _job: 46349800115
+  _time: 2026-11-30 03:56:04.741832393 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  total_active_contributors: 5
+  total_commits: 4034
+  total_contributors: 92
+  total_files: 607
+  total_forks: 220
+  total_issues: 768
+  total_pulls: 1097
+  total_releases: 158
+  total_repositories: 1
+  total_stars: 877
+  what: dimensions-of-terrain
+  when: 2026-11-30 03:56:04.663875732 Z
+- _id: 21451
+  _job: 46349800115
+  _time: 2026-11-30 03:57:34.450109700 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: renovate/mockito-monorepo
+  details: The missing pull yegor256/takes#1866 has been opened by @renovate[bot].
+  is_human: 0
+  issue: 1866
+  repository: 28924109
+  what: pull-was-opened
+  when: 2026-11-27 01:50:11.000000000 Z
+  where: github
+  who: 29139614
