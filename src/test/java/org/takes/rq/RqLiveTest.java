@@ -5,9 +5,11 @@
 package org.takes.rq;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
 import org.cactoos.io.InputStreamOf;
 import org.cactoos.text.Joined;
 import org.hamcrest.MatcherAssert;
@@ -70,23 +72,50 @@ final class RqLiveTest {
     }
 
     @Test
-    void acceptsUtfEightFileNameInHeader() throws IOException {
+    void keepsLatinOneOctetsInHeaderValue() throws IOException {
+        final ByteArrayOutputStream raw = new ByteArrayOutputStream();
+        raw.write("GET /latin HTTP/1.1\r\n".getBytes(StandardCharsets.US_ASCII));
+        raw.write(
+            "X-Acting-User: B\u00E9n\u00E9dicte"
+                .getBytes(StandardCharsets.ISO_8859_1)
+        );
+        raw.write("\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
         MatcherAssert.assertThat(
-            "Header with non-ASCII file name must not be rejected",
+            "Header value sent as ISO-8859-1 octets must be decoded exactly",
             new RqHeaders.Base(
-                new RqLive(
-                    new InputStreamOf(
-                        new Joined(
-                            RqLiveTest.CRLF,
-                            "POST /upload HTTP/1.1",
-                            "Content-Disposition: filename=\"teść.txt\"",
-                            "",
-                            "hello"
-                        )
+                new RqLive(new InputStreamOf(raw.toByteArray()))
+            ).header("X-Acting-User"),
+            Matchers.hasItem("B\u00E9n\u00E9dicte")
+        );
+    }
+
+    @Test
+    void acceptsUtfEightFileNameInHeader() throws IOException {
+        final Iterator<String> found = new RqHeaders.Base(
+            new RqLive(
+                new InputStreamOf(
+                    new Joined(
+                        RqLiveTest.CRLF,
+                        "POST /upload HTTP/1.1",
+                        "Content-Disposition: filename=\"teść.txt\"",
+                        "",
+                        "hello"
                     )
                 )
-            ).header("Content-Disposition"),
-            Matchers.hasItem("filename=\"teść.txt\"")
+            )
+        ).header("Content-Disposition").iterator();
+        MatcherAssert.assertThat(
+            "Header with non-ASCII file name must not be rejected",
+            found.hasNext(),
+            Matchers.is(true)
+        );
+        MatcherAssert.assertThat(
+            "UTF-8 octets of the file name must round-trip through the decoded header value",
+            new String(
+                found.next().getBytes(StandardCharsets.ISO_8859_1),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.equalTo("filename=\"teść.txt\"")
         );
     }
 
