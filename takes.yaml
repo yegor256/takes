@@ -3,10 +3,10 @@
   cycles: 2
   deleted: 8
   inserted: 8
-  seconds: 279.209579871
+  seconds: 234.327883178
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-02 04:00:56.643046256 Z
+  when: 2026-12-03 04:00:48.769017015 Z
 - _id: 1
   _job: 17792286313
   _time: 2025-09-17 08:57:08.019374483 Z
@@ -76663,18 +76663,18 @@
   _job: 28918418014
   _time: 2026-07-08 04:54:06.887150272 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1708
-  closures_were_checked: 0
+  assignees_were_scanned: 0
+  closures_were_checked: 603
   earliest_issue_was_found: 1
-  events_were_scanned: 28841644139
+  events_were_scanned: 28937672983
   issues_were_scanned: 0
-  labels_were_scanned: 1463
+  labels_were_scanned: 0
   latest_issue_was_found: 1463
   merges_were_scanned: 0
-  min_issue_was_found: 1559
-  min_pull_was_found: 1107
+  min_issue_was_found: 1561
+  min_pull_was_found: 1115
   repository: 28924109
-  types_were_scanned: 163
+  types_were_scanned: 277
   what: iterate
   where: github
 - _id: 20665
@@ -88268,11 +88268,28 @@
   _time: 2026-12-02 03:59:54.826735607 Z
   _version: 0.19.16/0.61.1/0.17.23
   since: *192
+  total_builds_ran: 53
+  total_commits_pushed: 0
+  total_hoc_committed: 0
+  total_issues_created: 5
+  total_pulls_submitted: 3
+  total_releases_published: 0
+  total_reviews_submitted: 1
   what: quantity-of-deliverables
   when: 2026-12-02 03:59:54.821170370 Z
 - _id: 21457
   _job: 46806110259
   _time: 2026-12-02 04:00:54.192264445 Z
   _version: 0.19.16/0.61.1/0.17.23
+  total_active_contributors: 5
+  total_commits: 4034
+  total_contributors: 92
+  total_files: 607
+  total_forks: 220
+  total_issues: 768
+  total_pulls: 1098
+  total_releases: 158
+  total_repositories: 1
+  total_stars: 878
   what: dimensions-of-terrain
   when: 2026-12-02 04:00:54.148922405 Z
