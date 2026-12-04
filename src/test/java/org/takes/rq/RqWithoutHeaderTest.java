@@ -5,6 +5,7 @@
 package org.takes.rq;
 
 import java.io.IOException;
+import java.util.Arrays;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,44 @@ final class RqWithoutHeaderTest {
                 )
             ).printHead(),
             Matchers.not(Matchers.containsString("Host: "))
+        );
+    }
+
+    @Test
+    void removesHeaderWithSpaceBeforeColon() throws IOException {
+        MatcherAssert.assertThat(
+            "Header with whitespace before the colon must be removed too",
+            new RqHeaders.Base(
+                new RqWithoutHeader(
+                    new RqFake(
+                        Arrays.asList(
+                            "GET /",
+                            "X-Takes-RemoteAddress : 6.6.6.6",
+                            "Host: www.example.com"
+                        ),
+                        ""
+                    ),
+                    "x-takes-remoteaddress"
+                )
+            ).header("X-Takes-RemoteAddress"),
+            Matchers.emptyIterable()
+        );
+    }
+
+    @Test
+    void keepsHeaderWithSameNamePrefix() throws IOException {
+        MatcherAssert.assertThat(
+            "A header whose name only starts with the removed one must stay",
+            new RqHeaders.Base(
+                new RqWithoutHeader(
+                    new RqFake(
+                        Arrays.asList("GET /", "Host-Extra: 1", "Host: example.com"),
+                        ""
+                    ),
+                    "Host"
+                )
+            ).header("Host-Extra"),
+            Matchers.contains("1")
         );
     }
 }
