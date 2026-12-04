@@ -6,10 +6,6 @@ package org.takes.rq;
 
 import lombok.EqualsAndHashCode;
 import org.cactoos.iterable.Filtered;
-import org.cactoos.scalar.Not;
-import org.cactoos.text.FormattedText;
-import org.cactoos.text.Lowered;
-import org.cactoos.text.StartsWith;
 import org.takes.Request;
 
 /**
@@ -17,7 +13,9 @@ import org.takes.Request;
  *
  * <p>This decorator filters out all headers with the specified name from
  * the original request. The comparison is case-insensitive, following
- * HTTP header naming conventions.</p>
+ * HTTP header naming conventions. The name of a head line is taken the way
+ * {@link RqHeaders} reads it: everything before the first colon, trimmed,
+ * so {@code "Name : value"} is removed as well.</p>
  *
  * <p>The class is immutable and thread-safe.</p>
  *
@@ -36,19 +34,19 @@ public final class RqWithoutHeader extends RqWrap {
         super(
             new RequestOf(
                 () -> new Filtered<>(
-                    header -> new Not(
-                        new StartsWith(
-                            new Lowered(header),
-                            new FormattedText(
-                                "%s:",
-                                new Lowered(name.toString())
-                            )
-                        )
-                    ).value(),
+                    header -> !RqWithoutHeader.named(header, name),
                     req.head()
                 ),
                 req
             )
         );
+    }
+
+    private static boolean named(final String line, final CharSequence name) {
+        final int colon = line.indexOf(':');
+        return colon >= 0
+            && line.substring(0, colon).trim().equalsIgnoreCase(
+                name.toString().trim()
+            );
     }
 }
