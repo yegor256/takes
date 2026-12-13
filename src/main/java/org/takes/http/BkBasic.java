@@ -25,6 +25,7 @@ import org.takes.rq.RqHeaders;
 import org.takes.rq.RqLengthAware;
 import org.takes.rq.RqLive;
 import org.takes.rq.RqWithHeaders;
+import org.takes.rq.RqWithoutHeader;
 import org.takes.rs.RsPrint;
 import org.takes.rs.RsText;
 import org.takes.rs.RsWithStatus;
@@ -197,7 +198,16 @@ public final class BkBasic implements Back {
     private static Request addSocketHeaders(final Request req,
         final Socket socket) {
         return new RqWithHeaders(
-            req,
+            new RqWithoutHeader(
+                new RqWithoutHeader(
+                    new RqWithoutHeader(
+                        new RqWithoutHeader(req, BkBasic.LOCALADDR),
+                        BkBasic.LOCALPORT
+                    ),
+                    BkBasic.REMOTEADDR
+                ),
+                BkBasic.REMOTEPORT
+            ),
             new UncheckedText(
                 new FormattedText(
                     "%s: %s",

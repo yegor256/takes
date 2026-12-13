@@ -159,6 +159,43 @@ final class BkBasicTest {
     }
 
     @Test
+    void ignoresClientSpoofedRemoteAddress() throws Exception {
+        try (
+            MkSocket socket = new MkSocket(
+                new ByteArrayInputStream(
+                    new BytesOf(
+                        new Joined(
+                            BkBasicTest.CRLF,
+                            "GET / HTTP/1.1",
+                            BkBasicTest.HOST,
+                            "X-Takes-RemoteAddress: 6.6.6.6",
+                            "Content-Length: 2",
+                            "",
+                            "hi"
+                        )
+                    ).asBytes()
+                )
+            )
+        ) {
+            final AtomicReference<Request> ref = new AtomicReference<>();
+            new BkBasic(
+                req -> {
+                    ref.set(req);
+                    return new ResponseOf(
+                        () -> Collections.singletonList("HTTP/1.1 200 OK"),
+                        req::body
+                    );
+                }
+            ).accept(socket);
+            MatcherAssert.assertThat(
+                "Client header must not override the socket remote address",
+                new RqSocket(ref.get()).getRemoteAddress(),
+                Matchers.equalTo(InetAddress.getLoopbackAddress())
+            );
+        }
+    }
+
+    @Test
     @SuppressWarnings("PMD.CloseResource")
     void handlesTwoRequestInOneConnection() throws Exception {
         final String text = "Hello Twice!";
