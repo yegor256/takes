@@ -8,9 +8,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import lombok.EqualsAndHashCode;
+import org.cactoos.bytes.BytesOf;
 import org.cactoos.text.FormattedText;
 import org.cactoos.text.TextOf;
 import org.cactoos.text.UncheckedText;
@@ -100,7 +102,8 @@ public final class RqLive extends RqWrap {
             header = new Opt.Single<>(
                 new UncheckedText(
                     new TextOf(
-                        baos.toByteArray()
+                        new BytesOf(baos.toByteArray()),
+                        StandardCharsets.ISO_8859_1
                     )
                 ).asString()
             );
