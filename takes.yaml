@@ -3,10 +3,10 @@
   cycles: 2
   deleted: 8
   inserted: 8
-  seconds: 343.799698374
+  seconds: 318.809238115
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-14 04:02:03.259110714 Z
+  when: 2026-12-15 04:00:30.826422191 Z
 - _id: 1
   _job: 17792286313
   _time: 2025-09-17 08:57:08.019374483 Z
@@ -76663,18 +76663,18 @@
   _job: 28918418014
   _time: 2026-07-08 04:54:06.887150272 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 211
-  closures_were_checked: 603
+  assignees_were_scanned: 342
+  closures_were_checked: 1346
   earliest_issue_was_found: 1
-  events_were_scanned: 30091865623
+  events_were_scanned: 23434550634
   issues_were_scanned: 0
-  labels_were_scanned: 0
+  labels_were_scanned: 388
   latest_issue_was_found: 1463
   merges_were_scanned: 0
-  min_issue_was_found: 1775
-  min_pull_was_found: 1151
+  min_issue_was_found: 1777
+  min_pull_was_found: 1152
   repository: 28924109
-  types_were_scanned: 277
+  types_were_scanned: 387
   what: iterate
   where: github
 - _id: 20665
@@ -88400,18 +88400,6 @@
   total_stars: 878
   what: dimensions-of-terrain
   when: 2026-12-10 03:59:26.156181729 Z
-- _id: 21472
-  _job: 116502
-  _time: 2026-12-11 03:59:26.098835076 Z
-  _version: 0.19.16/0.61.1/0.17.23
-  analyzers: 18
-  text: |-
-    The average number of builds per week (222.3) is decreasing (R=-0.12).
-    The average number of commits per week (10.3) is decreasing (R=-0.27).
-    The average number of releases per month (0.2) is decreasing (R=-0.33).
-    The average monthly turnover (4.0 developers) is staying still.
-  what: assessment
-  when: 2026-12-11 03:59:26.114786275 Z
 - _id: 21473
   _job: 48927652445
   _time: 2026-12-12 03:54:31.912696487 Z
@@ -88570,6 +88558,7 @@
   issue: 1850
   repository: 28924109
   review: 2026-11-16 15:36:17.000000000 Z
+  review_comments: 0
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
@@ -88662,9 +88651,28 @@
   _time: 2026-12-14 04:00:41.674817714 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue yegor256/takes#1876 has been earlier opened by @yegor256.
+  is_human: 1
   issue: 1876
   repository: 28924109
   what: issue-was-opened
   when: 2026-12-13 18:18:38.000000000 Z
   where: github
   who: 526301
+- _id: 21491
+  _job: 118143
+  _time: 2026-12-14 04:03:54.934902727 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  analyzers: 18
+  text: |-
+    The average number of builds per week (222.3) is decreasing (R=-0.12).
+    The average number of commits per week (10.3) is decreasing (R=-0.27).
+    The average number of releases per month (0.2) is decreasing (R=-0.33).
+    The average monthly turnover (4.0 developers) is staying still.
+  what: assessment
+  when: 2026-12-14 04:03:54.954408295 Z
+- _id: 21492
+  _job: 49458710888
+  _time: 2026-12-15 04:00:27.548383919 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  what: dimensions-of-terrain
+  when: 2026-12-15 04:00:27.497931713 Z
