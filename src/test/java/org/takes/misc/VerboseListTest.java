@@ -5,6 +5,7 @@
 
 package org.takes.misc;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import org.cactoos.text.TextOf;
@@ -286,6 +287,90 @@ final class VerboseListTest {
         this.assertThat(
             () -> this.verboseList().subList(from, toidx),
             cause
+        );
+    }
+
+    @Test
+    void equalsPlainListWithSameElements() {
+        final List<String> plain = Collections.singletonList("alpha");
+        MatcherAssert.assertThat(
+            "A verbose list must equal its origin",
+            new VerboseList<>(
+                plain, new TextOf("missing")
+            ),
+            Matchers.equalTo(plain)
+        );
+    }
+
+    @Test
+    void equalsPlainListSymmetrically() {
+        final List<String> plain = Collections.singletonList("alpha");
+        MatcherAssert.assertThat(
+            "A plain list must equal its verbose wrapper",
+            plain,
+            Matchers.equalTo(new VerboseList<>(plain, new TextOf("missing")))
+        );
+    }
+
+    @Test
+    void equalsAnotherVerboseListRegardlessOfMessage() {
+        MatcherAssert.assertThat(
+            "Lists with equal elements must be equal regardless of message",
+            new VerboseList<>(
+                Collections.singletonList("alpha"), new TextOf("first")
+            ),
+            Matchers.equalTo(
+                new VerboseList<>(
+                    Collections.singletonList("alpha"), new TextOf("second")
+                )
+            )
+        );
+    }
+
+    @Test
+    void doesNotEqualListWithDifferentOrder() {
+        MatcherAssert.assertThat(
+            "Lists with elements in different orders must differ",
+            new VerboseList<>(
+                Arrays.asList("alpha", "beta"), new TextOf("missing")
+            ),
+            Matchers.not(Matchers.equalTo(Arrays.asList("beta", "alpha")))
+        );
+    }
+
+    @Test
+    void doesNotEqualNonListObject() {
+        MatcherAssert.assertThat(
+            "A verbose list must differ from a non-list object",
+            new VerboseList<>(
+                Collections.singletonList("alpha"), new TextOf("missing")
+            ),
+            Matchers.not(Matchers.equalTo(new Object()))
+        );
+    }
+
+    @Test
+    void matchesHashCodeOfOrigin() {
+        final List<String> plain = Collections.singletonList("alpha");
+        MatcherAssert.assertThat(
+            "A verbose list must have the same hash code as its origin",
+            new VerboseList<>(plain, new TextOf("missing")).hashCode(),
+            Matchers.is(plain.hashCode())
+        );
+    }
+
+    @Test
+    void ignoresDiagnosticMessageInHashCode() {
+        MatcherAssert.assertThat(
+            "The diagnostic message must not affect the hash code",
+            new VerboseList<>(
+                Collections.singletonList("alpha"), new TextOf("first")
+            ).hashCode(),
+            Matchers.is(
+                new VerboseList<>(
+                    Collections.singletonList("alpha"), new TextOf("second")
+                ).hashCode()
+            )
         );
     }
 
