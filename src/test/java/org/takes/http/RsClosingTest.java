@@ -32,4 +32,17 @@ final class RsClosingTest {
             )
         );
     }
+
+    @Test
+    void removesKeepAliveHeader() throws Exception {
+        MatcherAssert.assertThat(
+            "Keep-Alive header survived in a closing response",
+            new RsClosing(
+                new RsWithHeader(
+                    new RsText("gone ✂"), "Keep-Alive", "timeout=7"
+                )
+            ).head(),
+            Matchers.not(Matchers.hasItem(Matchers.startsWith("Keep-Alive")))
+        );
+    }
 }

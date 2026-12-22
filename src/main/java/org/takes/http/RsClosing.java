@@ -17,7 +17,8 @@ import org.takes.rs.RsWrap;
  * connection, the client must learn it from the response itself, so it
  * does not send the next request on a socket that is about to close.
  * This response replaces any {@code Connection} header of the original
- * one with {@code Connection: close}.</p>
+ * one with {@code Connection: close}, and drops its {@code Keep-Alive}
+ * header, which would promise a reuse that never happens.</p>
  *
  * @since 1.20
  */
@@ -32,7 +33,10 @@ final class RsClosing extends RsWrap {
     RsClosing(final Response res) {
         super(
             new RsWithHeader(
-                new RsWithoutHeader(res, "Connection"),
+                new RsWithoutHeader(
+                    new RsWithoutHeader(res, "Keep-Alive"),
+                    "Connection"
+                ),
                 "Connection",
                 "close"
             )
