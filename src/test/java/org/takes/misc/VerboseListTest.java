@@ -289,6 +289,37 @@ final class VerboseListTest {
         );
     }
 
+    @Test
+    void equalsPlainListWithSameContent() {
+        final List<String> plain = List.of("alpha");
+        MatcherAssert.assertThat(
+            "a wrapped list must equal a plain list of the same content",
+            new VerboseList<>(plain, new TextOf(VerboseListTest.MSG)),
+            Matchers.equalTo(plain)
+        );
+    }
+
+    @Test
+    void equalsAnotherVerboseListWithSameContent() {
+        MatcherAssert.assertThat(
+            "two wrapped lists of the same content must be equal",
+            new VerboseList<>(List.of("beta"), new TextOf(VerboseListTest.MSG)),
+            Matchers.equalTo(
+                new VerboseList<>(List.of("beta"), new TextOf("other"))
+            )
+        );
+    }
+
+    @Test
+    void sharesHashCodeWithOrigin() {
+        final List<String> plain = List.of("gamma");
+        MatcherAssert.assertThat(
+            "a wrapped list must have the same hash code as its origin",
+            new VerboseList<>(plain, new TextOf(VerboseListTest.MSG)).hashCode(),
+            Matchers.is(plain.hashCode())
+        );
+    }
+
     private VerboseList<Object> verboseList() {
         return new VerboseList<>(
             this.origin,
