@@ -27,10 +27,11 @@ import org.takes.rs.RsStatus;
  * when both peers agreed to keep it and the client can tell where the
  * response ends. The connection persists by default for HTTP/1.1, only
  * on explicit keep-alive for HTTP/1.0, never when either side asked to
- * close it, and never when the response carries no length and is
- * delimited by the end of the connection. Anything the parsers of takes
- * reject means close, so an odd request never keeps a connection by
- * accident.</p>
+ * close it, never after a HEAD request, whose response is still printed
+ * with a body the client does not read, and never when the response
+ * carries no length and is delimited by the end of the connection.
+ * Anything the parsers of takes reject means close, so an odd request
+ * never keeps a connection by accident.</p>
  *
  * @since 1.20
  * @todo #1748:30min Keep the connection open after a response without a
@@ -41,6 +42,10 @@ import org.takes.rs.RsStatus;
  *  at all. RsStatus.Base throws NoSuchElementException on an empty head,
  *  which value() does not catch, so the connection drops without any
  *  response instead of being treated as non-persistent.
+ * @todo #1748:30min Send no body in response to a HEAD request. RsPrint
+ *  writes the body whatever the method, so a reused connection would
+ *  fall out of step, which is why a HEAD request closes it for now. Once
+ *  the body is left out, let HEAD keep the connection.
  */
 final class Persistence implements Scalar<Boolean> {
 
@@ -77,15 +82,16 @@ final class Persistence implements Scalar<Boolean> {
             final Collection<String> asked = Persistence.tokens(
                 new RqHeaders.Base(this.request).header("Connection")
             );
+            final RqRequestLine line = new RqRequestLine.Base(this.request);
             if (asked.contains("close")
+                || "HEAD".equals(line.method())
                 || Persistence.tokens(
                     new RsHeaders.Base(this.response).header("Connection")
                 ).contains("close")
                 || !this.delimited()) {
                 persistent = false;
             } else {
-                final String version = new RqRequestLine.Base(this.request)
-                    .version();
+                final String version = line.version();
                 persistent = "HTTP/1.1".equals(version)
                     || "HTTP/1.0".equals(version)
                     && asked.contains("keep-alive");

@@ -158,4 +158,19 @@ final class PersistenceTest {
             Matchers.is(false)
         );
     }
+
+    @Test
+    void closesAfterHeadRequest() throws Exception {
+        MatcherAssert.assertThat(
+            "Connection was kept after a HEAD request",
+            new Persistence(
+                new RqFake(
+                    Arrays.asList("HEAD /t%C3%AAte?v=3 HTTP/1.1", "Host: h"),
+                    ""
+                ),
+                new RsText("body nobody reads ✉")
+            ).value(),
+            Matchers.is(false)
+        );
+    }
 }
