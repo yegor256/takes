@@ -67,11 +67,9 @@ final class RqChunkTest {
         final String third = "oriented framework";
         final String data = first + second + third;
         try (InputStream stream = RqChunkTest.multiChunkBody(first, second, third)) {
-            final byte[] buf = new byte[data.length()];
-            stream.read(buf);
             MatcherAssert.assertThat(
                 "Buffer content must match the expected data bytes",
-                buf,
+                stream.readAllBytes(),
                 Matchers.equalTo(data.getBytes(StandardCharsets.UTF_8))
             );
         }
@@ -86,7 +84,7 @@ final class RqChunkTest {
         try (InputStream stream = RqChunkTest.multiChunkBody(first, second, third)) {
             MatcherAssert.assertThat(
                 "Number of bytes read must equal the total length of all chunks",
-                stream.read(new byte[length]),
+                stream.readAllBytes().length,
                 Matchers.equalTo(length)
             );
         }

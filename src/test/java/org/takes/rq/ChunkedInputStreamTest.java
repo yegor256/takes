@@ -67,11 +67,9 @@ final class ChunkedInputStreamTest {
         final String third = "oriented framework";
         final String data = first + second + third;
         try (InputStream stream = ChunkedInputStreamTest.multiStream(first, second, third)) {
-            final byte[] buf = new byte[data.length()];
-            stream.read(buf);
             MatcherAssert.assertThat(
                 "Buffer content must match the expected data bytes",
-                buf,
+                stream.readAllBytes(),
                 Matchers.equalTo(data.getBytes(StandardCharsets.UTF_8))
             );
         }
@@ -86,7 +84,7 @@ final class ChunkedInputStreamTest {
         try (InputStream stream = ChunkedInputStreamTest.multiStream(first, second, third)) {
             MatcherAssert.assertThat(
                 "Number of bytes read must equal the total length of all chunks",
-                stream.read(new byte[length]),
+                stream.readAllBytes().length,
                 Matchers.equalTo(length)
             );
         }
@@ -162,6 +160,18 @@ final class ChunkedInputStreamTest {
                     (data + new String(new byte[10], StandardCharsets.UTF_8))
                         .getBytes(StandardCharsets.UTF_8)
                 )
+            );
+        }
+    }
+
+    @Test
+    void readsAtMostOneChunkPerCall() throws IOException {
+        final String first = "ab";
+        try (InputStream stream = ChunkedInputStreamTest.multiStream(first, "cdef", "gh")) {
+            MatcherAssert.assertThat(
+                "A single read must return the bytes it actually read, not the whole body",
+                stream.read(new byte[16]),
+                Matchers.equalTo(first.length())
             );
         }
     }
