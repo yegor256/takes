@@ -611,17 +611,17 @@ final class BkBasicTest {
             "Non-positive idle timeout was not rejected",
             Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> {
-                    try (
-                        MkSocket socket = new MkSocket(
-                            new ByteArrayInputStream(new byte[0])
-                        )
-                    ) {
-                        new BkBasic(new TkText("never"), idle).accept(socket);
-                    }
-                }
+                () -> new BkBasic(new TkText("never"), idle)
             ).getMessage(),
             Matchers.containsString("Idle timeout")
+        );
+    }
+
+    @Test
+    void rejectsZeroIdle() {
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> new BkBasic(new TkText("nothing ∅"), 0)
         );
     }
 

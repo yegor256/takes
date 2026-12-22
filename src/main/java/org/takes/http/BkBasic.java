@@ -136,11 +136,12 @@ public final class BkBasic implements Back {
      * waits for each next request up to the given time.</p>
      *
      * @param tks Take
-     * @param msec How long to wait for the next request, in milliseconds
+     * @param msec How long to wait for the next request, in milliseconds,
+     *  at least one
      * @since 1.20
      */
     public BkBasic(final Take tks, final int msec) {
-        this(tks, msec, true);
+        this(tks, BkBasic.positive(msec), true);
     }
 
     /**
@@ -158,13 +159,6 @@ public final class BkBasic implements Back {
 
     @Override
     public void accept(final Socket socket) throws IOException {
-        if (this.idle < 1) {
-            throw new IllegalArgumentException(
-                String.format(
-                    "Idle timeout must be positive, got %d ms", this.idle
-                )
-            );
-        }
         try (
             PushbackInputStream input = new PushbackInputStream(
                 socket.getInputStream()
@@ -178,6 +172,17 @@ public final class BkBasic implements Back {
                 open = this.exchange(input, socket, output);
             }
         }
+    }
+
+    private static int positive(final int msec) {
+        if (msec < 1) {
+            throw new IllegalArgumentException(
+                String.format(
+                    "Idle timeout must be positive, got %d ms", msec
+                )
+            );
+        }
+        return msec;
     }
 
     private boolean exchange(final PushbackInputStream input,
