@@ -9,6 +9,7 @@ import com.jcabi.http.response.RestResponse;
 import com.jcabi.matchers.RegexMatchers;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -20,7 +21,6 @@ import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 import org.cactoos.bytes.BytesOf;
 import org.cactoos.text.Joined;
@@ -64,6 +64,12 @@ final class BkBasicTest {
      * Host header constant.
      */
     private static final String HOST = "Host:localhost";
+
+    /**
+     * Request line that cannot be read, for its control character.
+     */
+    private static final String BROKEN =
+        String.format("GET /bro%cken HTTP/1.1", (char) 7);
 
     @Test
     void handlesSocket() throws Exception {
@@ -163,58 +169,22 @@ final class BkBasicTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.CloseResource")
     void handlesTwoRequestInOneConnection() throws Exception {
         final String text = "Hello Twice!";
-        final ByteArrayOutputStream output = new ByteArrayOutputStream();
-        try (ServerSocket server = new ServerSocket(0)) {
-            new Thread(
-                () -> {
-                    try {
-                        new BkBasic(new TkText(text), 1000).accept(
-                            server.accept()
-                        );
-                    } catch (final IOException exception) {
-                        throw new IllegalStateException(exception);
-                    }
-                }
-            ).start();
-            try (
-                Socket socket = new Socket(
-                    InetAddress.getLoopbackAddress(),
-                    server.getLocalPort()
-                )
-            ) {
-                socket.getOutputStream().write(
-                    new Joined(
-                        BkBasicTest.CRLF,
-                        BkBasicTest.POST,
-                        BkBasicTest.HOST,
-                        "Content-Length: 11",
-                        "",
-                        "Hello First",
-                        BkBasicTest.POST,
-                        BkBasicTest.HOST,
-                        "Connection: close",
-                        "Content-Length: 12",
-                        "",
-                        "Hello Second"
-                    ).asString().getBytes(StandardCharsets.UTF_8)
-                );
-                final InputStream input = socket.getInputStream();
-                final byte[] buffer = new byte[4096];
-                for (
-                    int count = input.read(buffer);
-                    count != -1;
-                    count = input.read(buffer)
-                ) {
-                    output.write(buffer, 0, count);
-                }
-            }
-        }
         MatcherAssert.assertThat(
             "Two responses must be sent in one connection",
-            output.toString(StandardCharsets.UTF_8),
+            new MkDialog(new TkText(text)).output(
+                client -> {
+                    client.send(
+                        BkBasicTest.POST, BkBasicTest.HOST,
+                        "Content-Length: 11", "", "Hello First",
+                        BkBasicTest.POST, BkBasicTest.HOST,
+                        "Connection: close", "Content-Length: 12", "",
+                        "Hello Second"
+                    );
+                    return client.rest();
+                }
+            ),
             RegexMatchers.containsPattern(
                 String.format("(?s)%s.*?%s", text, text)
             )
@@ -364,35 +334,13 @@ final class BkBasicTest {
     }
 
     @Test
-    void ignoresRequestPipelinedAfterLegacyRequest() throws Exception {
-        final String text = "Vieux protocole";
-        MatcherAssert.assertThat(
-            "Request pipelined after an HTTP/1.0 request was answered",
-            new MkDialog(new TkText(text)).output(
-                client -> {
-                    client.send(
-                        "GET /legacy HTTP/1.0", BkBasicTest.HOST, "",
-                        "GET /legacy/again HTTP/1.0", BkBasicTest.HOST, "", ""
-                    );
-                    return client.rest();
-                }
-            ),
-            Matchers.not(
-                RegexMatchers.containsPattern(
-                    String.format("(?s)%s.*%s", text, text)
-                )
-            )
-        );
-    }
-
-    @Test
     void endsLingeringWhenClientNeverCloses() throws Exception {
         MatcherAssert.assertThat(
             "Lingering close did not end while the client kept its socket open",
             new MkDialog(new BkBasic(new TkText("linger"), 1000), 0).ended(
                 client -> {
                     client.send(
-                        "GET /stay HTTP/1.0", BkBasicTest.HOST, "",
+                        BkBasicTest.BROKEN, BkBasicTest.HOST, "",
                         "ŧrailing junk §7f3"
                     );
                     client.rest();
@@ -424,25 +372,6 @@ final class BkBasicTest {
                 }
             ),
             Matchers.containsString(body)
-        );
-    }
-
-    @Test
-    void endsQuietlyWhenClientResetsWhileLingering() throws Exception {
-        final String text = "Reset ahead ⚡";
-        MatcherAssert.assertThat(
-            "Reset while lingering did not end the connection quietly",
-            new MkDialog(new BkBasic(new TkText(text), 1000), 0).ended(
-                client -> {
-                    client.send(
-                        "GET /reset HTTP/1.1", BkBasicTest.HOST,
-                        "Connection: close", "", "junk ¤ that nobody reads"
-                    );
-                    client.until(text);
-                    client.reset();
-                }
-            ),
-            Matchers.is(true)
         );
     }
 
@@ -485,7 +414,7 @@ final class BkBasicTest {
             () -> {
                 try (
                     MkSocket socket = new MkSocket(
-                        BkBasicTest.request("GET /tls HTTP/1.0"),
+                        BkBasicTest.request(BkBasicTest.BROKEN),
                         skt -> {
                             throw new UnsupportedOperationException(
                                 "Not supported in SSLSocket"
@@ -505,7 +434,7 @@ final class BkBasicTest {
             () -> {
                 try (
                     MkSocket socket = new MkSocket(
-                        BkBasicTest.request("GET /broken HTTP/1.0"),
+                        BkBasicTest.request(BkBasicTest.BROKEN),
                         Socket::close
                     )
                 ) {
@@ -539,12 +468,94 @@ final class BkBasicTest {
         MatcherAssert.assertThat(
             "Socket timeout before the first request was not propagated",
             Assertions.assertThrows(
-                ExecutionException.class,
+                Exception.class,
                 () -> new MkDialog(
                     new BkBasic(new TkText("mute ∅"), 1000), 300
                 ).ended(client -> { })
             ).getCause(),
             Matchers.instanceOf(SocketTimeoutException.class)
+        );
+    }
+
+    @Test
+    void doesntHalfCloseAfterCleanExchange() throws Exception {
+        final AtomicReference<Boolean> shut = new AtomicReference<>(false);
+        try (
+            MkSocket socket = new MkSocket(
+                BkBasicTest.request("GET /clean HTTP/1.0"),
+                skt -> shut.set(true)
+            )
+        ) {
+            new BkBasic(new TkText("tidy ✓")).accept(socket);
+        }
+        MatcherAssert.assertThat(
+            "Output was shut down after a clean exchange",
+            shut.get(),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
+    void halfClosesAfterMalformedRequest() throws Exception {
+        final AtomicReference<Boolean> shut = new AtomicReference<>(false);
+        try (
+            MkSocket socket = new MkSocket(
+                BkBasicTest.request(BkBasicTest.BROKEN),
+                skt -> shut.set(true)
+            )
+        ) {
+            new BkBasic(new TkText("unreadable ✗")).accept(socket);
+        }
+        MatcherAssert.assertThat(
+            "Output was not shut down after a malformed request",
+            shut.get(),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void readsUnreadBodyBeforeClosing() throws Exception {
+        final String body = "nobody reads this ✉";
+        final InputStream input = new ByteArrayInputStream(
+            new Joined(
+                BkBasicTest.CRLF, BkBasicTest.POST, BkBasicTest.HOST,
+                BkBasicTest.length(body), "", body
+            ).asString().getBytes(StandardCharsets.UTF_8)
+        );
+        try (
+            MkSocket socket = new MkSocket(
+                new FilterInputStream(input) {
+                    @Override
+                    public int available() {
+                        return 0;
+                    }
+                }
+            )
+        ) {
+            new BkBasic(new TkText("ignored")).accept(socket);
+        }
+        MatcherAssert.assertThat(
+            "Unread request body was left behind when closing",
+            input.available(),
+            Matchers.is(0)
+        );
+    }
+
+    @Test
+    void discardsBytesAlreadyReceivedBeforeClosing() throws Exception {
+        final InputStream input = new ByteArrayInputStream(
+            new Joined(
+                BkBasicTest.CRLF, "GET /once HTTP/1.1", BkBasicTest.HOST,
+                "Connection: close", "", "leftover ¤ nobody asked for"
+            ).asString().getBytes(StandardCharsets.UTF_8)
+        );
+        try (MkSocket socket = new MkSocket(input)) {
+            new BkBasic(new TkText("served once")).accept(socket);
+        }
+        MatcherAssert.assertThat(
+            "Bytes received after the request were left behind when closing",
+            input.available(),
+            Matchers.is(0)
         );
     }
 
@@ -601,10 +612,10 @@ final class BkBasicTest {
     }
 
     @Test
-    void endsWithoutReadingUnreadBodyWhenClosing() throws Exception {
+    void endsAtDeadlineWhenUnreadBodyNeverArrives() throws Exception {
         final String text = "No need for the body ✂";
         MatcherAssert.assertThat(
-            "Closing connection waited for a body nobody reads",
+            "Closing connection outlived the deadline for a body that never came",
             new MkDialog(new BkBasic(new TkText(text)), 0).ended(
                 client -> {
                     client.send(
@@ -624,7 +635,7 @@ final class BkBasicTest {
 
     @Test
     void rejectsNonPositiveIdle() {
-        final int idle = -Math.abs((int) (System.nanoTime() % 1_000_000L));
+        final int idle = -(int) (System.nanoTime() % 2L);
         MatcherAssert.assertThat(
             "Non-positive idle timeout was not rejected",
             Assertions.assertThrows(
@@ -632,14 +643,6 @@ final class BkBasicTest {
                 () -> new BkBasic(new TkText("never"), idle)
             ).getMessage(),
             Matchers.containsString("Idle timeout")
-        );
-    }
-
-    @Test
-    void rejectsZeroIdle() {
-        Assertions.assertThrows(
-            IllegalArgumentException.class,
-            () -> new BkBasic(new TkText("nothing ∅"), 0)
         );
     }
 

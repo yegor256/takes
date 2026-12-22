@@ -56,6 +56,13 @@ import org.takes.rs.RsPrint;
  * <li>Answers 408 Request Timeout and closes the connection only when
  * the socket's own read timeout expires in the middle of a request
  * head</li>
+ * <li>Closes at once after an exchange that does not persist: it first
+ * reads what is left of the declared request body, for two seconds at
+ * most, and drops the bytes already received, so the response is not
+ * lost to a TCP reset, but it does not wait for the client</li>
+ * <li>Lingers only when a request could not be read: it then shuts its
+ * output down and reads until the client closes, for two seconds at
+ * most</li>
  * <li>Automatically adds socket information headers (local/remote address
  * and port)</li>
  * <li>Provides comprehensive exception handling with appropriate HTTP
@@ -77,6 +84,11 @@ import org.takes.rs.RsPrint;
  * @todo #1748:30min Close with lingering when ready() gives up on an idle
  *  connection. A request arriving at the very moment the idle timeout
  *  expires is now lost with a TCP reset instead of being drained.
+ * @todo #1748:30min Protect the last response from a TCP reset when the
+ *  client keeps sending after Connection: close. The back discards only
+ *  the bytes already received before closing, so a request pipelined a
+ *  moment later makes the kernel reset the connection, and the client
+ *  may lose the response it has not read yet.
  */
 @EqualsAndHashCode
 @SuppressWarnings("PMD.CloseResource")
@@ -206,16 +218,18 @@ public final class BkBasic implements Back {
                 new RsPrint(new RsClosing(response)).print(output);
             }
             output.flush();
-            reusable = reusable && BkBasic.skipped(live, body);
+            if (reusable) {
+                reusable = BkBasic.skipped(live, body, input, socket);
+            } else {
+                BkBasic.finish(live, body, input, socket);
+            }
         } catch (final HttpException ex) {
             new RsPrint(
                 new RsClosing(new RsFault(ex, ex.code()))
             ).print(output);
             output.flush();
-            reusable = false;
-        }
-        if (!reusable) {
             BkBasic.linger(input, socket);
+            reusable = false;
         }
         return reusable;
     }
@@ -263,14 +277,11 @@ public final class BkBasic implements Back {
         }
     }
 
-    private static boolean skipped(final Request req, final InputStream body) {
+    private static boolean skipped(final Request req, final InputStream body,
+        final InputStream input, final Socket socket) {
         boolean skipped;
         try {
-            final RqHeaders headers = new RqHeaders.Base(req);
-            if (
-                headers.header("Content-Length").iterator().hasNext()
-                    || headers.header("Transfer-Encoding").iterator().hasNext()
-            ) {
+            if (BkBasic.bodied(req)) {
                 final byte[] buf = new byte[8192];
                 int count = body.read(buf);
                 while (count >= 0) {
@@ -279,22 +290,58 @@ public final class BkBasic implements Back {
             }
             skipped = true;
         } catch (final IOException ex) {
+            BkBasic.linger(input, socket);
             skipped = false;
         }
         return skipped;
     }
 
-    private static void linger(final PushbackInputStream input,
-        final Socket socket) {
-        if (BkBasic.shut(socket)) {
-            final long deadline = System.currentTimeMillis() + 2000L;
-            final byte[] buf = new byte[8192];
-            int count = 0;
-            long remaining = deadline - System.currentTimeMillis();
-            while (count >= 0 && remaining > 0L) {
-                count = BkBasic.drained(input, socket, buf, remaining);
-                remaining = deadline - System.currentTimeMillis();
+    private static boolean bodied(final Request req) throws IOException {
+        final RqHeaders headers = new RqHeaders.Base(req);
+        return headers.header("Content-Length").iterator().hasNext()
+            || headers.header("Transfer-Encoding").iterator().hasNext();
+    }
+
+    private static void finish(final Request req, final InputStream body,
+        final InputStream input, final Socket socket) throws IOException {
+        if (BkBasic.bodied(req)) {
+            BkBasic.drain(body, socket);
+        }
+        final byte[] buf = new byte[8192];
+        int count = BkBasic.received(input, buf);
+        while (count > 0) {
+            count = BkBasic.received(input, buf);
+        }
+    }
+
+    private static int received(final InputStream input, final byte[] buf) {
+        int count;
+        try {
+            if (input.available() > 0) {
+                count = input.read(buf);
+            } else {
+                count = -1;
             }
+        } catch (final IOException ex) {
+            count = -1;
+        }
+        return count;
+    }
+
+    private static void linger(final InputStream input, final Socket socket) {
+        if (BkBasic.shut(socket)) {
+            BkBasic.drain(input, socket);
+        }
+    }
+
+    private static void drain(final InputStream stream, final Socket socket) {
+        final long deadline = System.currentTimeMillis() + 2000L;
+        final byte[] buf = new byte[8192];
+        int count = 0;
+        long remaining = deadline - System.currentTimeMillis();
+        while (count >= 0 && remaining > 0L) {
+            count = BkBasic.drained(stream, socket, buf, remaining);
+            remaining = deadline - System.currentTimeMillis();
         }
     }
 
