@@ -125,7 +125,9 @@ public final class RqFormBase extends RqWrap implements RqForm {
                     ).asString()
                 );
             }
-            final String key = RqFormBase.decode(new Lowered(parts[0]));
+            final String key = new UncheckedText(
+                new Lowered(RqFormBase.decode(new TextOf(parts[0])))
+            ).asString();
             if (!map.containsKey(key)) {
                 map.put(key, new ArrayList<>(0));
             }
