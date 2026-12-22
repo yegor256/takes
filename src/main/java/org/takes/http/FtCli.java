@@ -32,11 +32,11 @@ import org.takes.rq.RqWithHeader;
  * <p>The class is immutable and thread-safe.</p>
  *
  * @since 0.1
- * @todo #1748:30min Measure --max-latency per request, not per keep-alive
- *  connection. BkTimeable starts its clock when the back accepts the
- *  socket, so a long-lived connection is interrupted while it idles, and
- *  the interrupt flag left on the thread breaks later requests served by
- *  it.
+ * @todo #1748:30min Offer keep-alive in FtCli through an --idle option
+ *  giving the idle timeout to BkBasic. Take into account that each idle
+ *  connection holds a BkParallel worker until the timeout expires, and
+ *  that BkTimeable measures --max-latency per connection, not per
+ *  request, so a long-lived connection is interrupted while it idles.
  */
 @EqualsAndHashCode
 public final class FtCli implements Front {
@@ -85,7 +85,7 @@ public final class FtCli implements Front {
             tks = this.take;
         }
         final BkTimeable timeable = new BkTimeable(
-            new BkSafe(new BkBasic(tks, this.options.idle())),
+            new BkSafe(new BkBasic(tks)),
             this.options.maxLatency()
         );
         timeable.setDaemon(true);
