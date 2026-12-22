@@ -48,10 +48,11 @@ import org.takes.rs.RsPrint;
  * the exchange cannot persist, in which case the response carries
  * {@code Connection: close}, or when no request starts within the idle
  * timeout</li>
- * <li>Applies the idle timeout, one second unless given, to every wait
- * for the first byte of a request, including the first request of a
- * fresh connection; the head and the body are then read under the
- * socket's own read timeout, so slow uploads are not cut short</li>
+ * <li>Applies the idle timeout only to the wait for the first byte of a
+ * next request on a kept connection; the first request of a connection,
+ * and then every head and body, are read under the socket's own read
+ * timeout, so a slow client is treated as it always was and slow
+ * uploads are not cut short</li>
  * <li>Answers 408 Request Timeout and closes the connection only when
  * the socket's own read timeout expires in the middle of a request
  * head</li>
@@ -120,13 +121,12 @@ public final class BkBasic implements Back {
      * Ctor.
      *
      * <p>The back never reuses a connection: every response tells the
-     * client to close it, and the back waits one second at most for the
-     * request to start.</p>
+     * client to close it.</p>
      *
      * @param tks Take
      */
     public BkBasic(final Take tks) {
-        this(tks, 1000, false);
+        this(tks, 0, false);
     }
 
     /**
@@ -167,9 +167,10 @@ public final class BkBasic implements Back {
                 socket.getOutputStream()
             )
         ) {
-            boolean open = true;
+            boolean open = BkBasic.peeked(input);
             while (open) {
-                open = this.exchange(input, socket, output);
+                open = this.exchange(input, socket, output)
+                    && this.ready(input, socket);
             }
         }
     }
@@ -187,36 +188,34 @@ public final class BkBasic implements Back {
 
     private boolean exchange(final PushbackInputStream input,
         final Socket socket, final OutputStream output) throws IOException {
-        boolean reusable = false;
-        if (this.ready(input, socket)) {
-            try {
-                final Request live = new HeadOnce(BkBasic.live(input, socket));
-                final InputStream body = new RqChunk(
-                    new RqLengthAware(live)
-                ).body();
-                final Response response = new RsHeadOnce(
-                    this.response(new RequestOf(live, () -> body))
-                );
-                reusable = this.keep
-                    && new Persistence(live, response).value();
-                if (reusable) {
-                    new RsPrint(new RsKeeping(response, this.idle))
-                        .print(output);
-                } else {
-                    new RsPrint(new RsClosing(response)).print(output);
-                }
-                output.flush();
-                reusable = reusable && BkBasic.skipped(live, body);
-            } catch (final HttpException ex) {
-                new RsPrint(
-                    new RsClosing(new RsFault(ex, ex.code()))
-                ).print(output);
-                output.flush();
-                reusable = false;
+        boolean reusable;
+        try {
+            final Request live = new HeadOnce(BkBasic.live(input, socket));
+            final InputStream body = new RqChunk(
+                new RqLengthAware(live)
+            ).body();
+            final Response response = new RsHeadOnce(
+                this.response(new RequestOf(live, () -> body))
+            );
+            reusable = this.keep
+                && new Persistence(live, response).value();
+            if (reusable) {
+                new RsPrint(new RsKeeping(response, this.idle))
+                    .print(output);
+            } else {
+                new RsPrint(new RsClosing(response)).print(output);
             }
-            if (!reusable) {
-                BkBasic.linger(input, socket);
-            }
+            output.flush();
+            reusable = reusable && BkBasic.skipped(live, body);
+        } catch (final HttpException ex) {
+            new RsPrint(
+                new RsClosing(new RsFault(ex, ex.code()))
+            ).print(output);
+            output.flush();
+            reusable = false;
+        }
+        if (!reusable) {
+            BkBasic.linger(input, socket);
         }
         return reusable;
     }

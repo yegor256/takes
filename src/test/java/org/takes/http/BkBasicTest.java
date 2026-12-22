@@ -16,9 +16,11 @@ import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 import org.cactoos.bytes.BytesOf;
 import org.cactoos.text.Joined;
@@ -514,19 +516,35 @@ final class BkBasicTest {
     }
 
     @Test
-    void endsQuietlyWhenSocketIsClosedBeforeServing() {
-        Assertions.assertDoesNotThrow(
-            () -> {
-                try (
-                    MkSocket socket = new MkSocket(
-                        BkBasicTest.request("GET /late HTTP/1.1"),
-                        Socket::close
-                    )
-                ) {
-                    socket.shutdownOutput();
-                    new BkBasic(new TkText("too late")).accept(socket);
+    void waitsForFirstRequestLongerThanIdleTimeout() throws Exception {
+        final String text = "Late but served ⏳";
+        MatcherAssert.assertThat(
+            "First request arriving after the idle timeout was not served",
+            new MkDialog(new BkBasic(new TkText(text), 200), 0).output(
+                client -> {
+                    Thread.sleep(700L);
+                    client.send(
+                        "GET /late HTTP/1.1", BkBasicTest.HOST,
+                        "Connection: close", "", ""
+                    );
+                    return client.rest();
                 }
-            }
+            ),
+            Matchers.containsString(text)
+        );
+    }
+
+    @Test
+    void propagatesSocketTimeoutWhenFirstRequestNeverStarts() {
+        MatcherAssert.assertThat(
+            "Socket timeout before the first request was not propagated",
+            Assertions.assertThrows(
+                ExecutionException.class,
+                () -> new MkDialog(
+                    new BkBasic(new TkText("mute ∅"), 1000), 300
+                ).ended(client -> { })
+            ).getCause(),
+            Matchers.instanceOf(SocketTimeoutException.class)
         );
     }
 

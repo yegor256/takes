@@ -20,11 +20,12 @@ import org.takes.Take;
  *
  * <p>It serves one connection at a time. A connected client therefore
  * keeps all other clients waiting until it closes its connection or
- * stays idle longer than the idle timeout of the back. The constructors
- * taking a {@link Take} use a {@link BkBasic} built from the take alone,
- * which never reuses a connection and waits one second at most for a
- * request to start. Use {@link FtCli}, or a back decorated with
- * {@link BkParallel}, in production.</p>
+ * stays idle longer than the idle timeout of the back, and a client
+ * that connects and sends nothing keeps them waiting as long as the
+ * read timeout of its socket allows. The constructors taking a
+ * {@link Take} use a {@link BkBasic} built from the take alone, which
+ * never reuses a connection. Use {@link FtCli}, or a back decorated
+ * with {@link BkParallel}, in production.</p>
  *
  * <p>The class is immutable and thread-safe.</p>
  *
