@@ -9,10 +9,12 @@ import com.jcabi.http.response.RestResponse;
 import java.io.File;
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.concurrent.CountDownLatch;
 import org.apache.commons.io.FileUtils;
+import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -67,6 +69,53 @@ final class FtCliTest {
         } catch (final InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(ex);
+        }
+    }
+
+    @Test
+    @Tag("deep")
+    void tellsClientToCloseConnection(@TempDir final Path temp)
+        throws Exception {
+        final CountDownLatch ready = new CountDownLatch(1);
+        final File file = temp.toFile();
+        file.delete();
+        final Thread thread = new Thread(
+            () -> {
+                try {
+                    new FtCli(
+                        new TkFork(new FkRegex("/", "bye ♣")),
+                        String.format("--port=%s", file.getAbsoluteFile()),
+                        "--threads=1",
+                        "--lifetime=3000"
+                    ).start(
+                        () -> {
+                            ready.countDown();
+                            return false;
+                        }
+                    );
+                } catch (final IOException ex) {
+                    throw new IllegalStateException(ex);
+                }
+            }
+        );
+        thread.setDaemon(true);
+        thread.start();
+        ready.await();
+        try (
+            Socket socket = new Socket(
+                "localhost",
+                Integer.parseInt(
+                    FileUtils.readFileToString(file, StandardCharsets.UTF_8)
+                )
+            )
+        ) {
+            final MkClient client = new MkClient(socket);
+            client.send("GET / HTTP/1.1", "Host: localhost", "", "");
+            MatcherAssert.assertThat(
+                "FtCli did not tell the client to close the connection",
+                client.rest(),
+                Matchers.containsString("Connection: close")
+            );
         }
     }
 }
