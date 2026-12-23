@@ -3,10 +3,10 @@
   cycles: 2
   deleted: 8
   inserted: 8
-  seconds: 308.058701176
+  seconds: 266.35008251
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-22 03:59:11.836077047 Z
+  when: 2026-12-23 03:58:36.442935265 Z
 - _id: 1
   _job: 17792286313
   _time: 2025-09-17 08:57:08.019374483 Z
@@ -76663,18 +76663,18 @@
   _job: 28918418014
   _time: 2026-07-08 04:54:06.887150272 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1708
-  closures_were_checked: 603
+  assignees_were_scanned: 0
+  closures_were_checked: 1346
   earliest_issue_was_found: 1
-  events_were_scanned: 24345578444
+  events_were_scanned: 24515827931
   issues_were_scanned: 0
-  labels_were_scanned: 609
+  labels_were_scanned: 754
   latest_issue_was_found: 1463
   merges_were_scanned: 0
-  min_issue_was_found: 1860
-  min_pull_was_found: 1159
+  min_issue_was_found: 1867
+  min_pull_was_found: 1160
   repository: 28924109
-  types_were_scanned: 1293
+  types_were_scanned: 1867
   what: iterate
   where: github
 - _id: 20665
@@ -88844,6 +88844,7 @@
   _time: 2026-12-22 03:58:02.452091363 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue yegor256/takes#1881 has been earlier opened by @yegor256.
+  is_human: 1
   issue: 1881
   repository: 28924109
   what: issue-was-opened
@@ -88854,5 +88855,84 @@
   _job: 50967035593
   _time: 2026-12-22 03:59:07.920461885 Z
   _version: 0.19.16/0.61.1/0.17.23
+  total_active_contributors: 1
+  total_commits: 4036
+  total_contributors: 92
+  total_files: 607
+  total_forks: 220
+  total_issues: 771
+  total_pulls: 1110
+  total_releases: 159
+  total_repositories: 1
+  total_stars: 878
   what: dimensions-of-terrain
   when: 2026-12-22 03:59:07.853086388 Z
+- _id: 21510
+  _job: 51241772635
+  _time: 2026-12-23 03:54:14.099697611 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: 1881-percent-encoded-uppercase-name
+  details: The pull request yegor256/takes#1884 has been opened by @therajchhetri.
+  event_id: 24458121657
+  event_type: PullRequestEvent
+  is_human: 1
+  issue: 1884
+  repository: 28924109
+  what: pull-was-opened
+  when: 2026-12-22 19:05:09.000000000 Z
+  where: github
+  who: 72314190
+- _id: 21511
+  _job: 51241772635
+  _time: 2026-12-23 03:54:14.610661704 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: fix/chunked-short-read-1860
+  details: The pull request yegor256/takes#1883 has been opened by @amalsaidov.
+  event_id: 24367492821
+  event_type: PullRequestEvent
+  is_human: 1
+  issue: 1883
+  repository: 28924109
+  what: pull-was-opened
+  when: 2026-12-22 07:17:19.000000000 Z
+  where: github
+  who: 58995855
+- _id: 21512
+  _job: 51241772635
+  _time: 2026-12-23 03:54:15.009475212 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: fix/verbose-list-equals-hashcode-1876
+  details: The pull request yegor256/takes#1882 has been opened by @amalsaidov.
+  event_id: 24366613141
+  event_type: PullRequestEvent
+  is_human: 1
+  issue: 1882
+  repository: 28924109
+  what: pull-was-opened
+  when: 2026-12-22 07:08:56.000000000 Z
+  where: github
+  who: 58995855
+- _id: 21513
+  _job: 51241772635
+  _time: 2026-12-23 03:55:50.932854841 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: 'We found out that the user #72314190 is known in GitHub as @therajchhetri.'
+  is_human: 1
+  name: therajchhetri
+  what: who-has-name
+  when: 2026-12-23 03:55:50.936843176 Z
+  where: github
+  who: 72314190
+- _id: 21514
+  _job: 51241772635
+  _time: 2026-12-23 03:56:37.019045273 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: bug/1879-flush-before-drain
+  details: The missing pull yegor256/takes#1880 has been opened by @amalsaidov.
+  is_human: 1
+  issue: 1880
+  repository: 28924109
+  what: pull-was-opened
+  when: 2026-12-22 03:03:04.000000000 Z
+  where: github
+  who: 58995855
