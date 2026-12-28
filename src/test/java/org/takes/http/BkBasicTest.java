@@ -252,6 +252,25 @@ final class BkBasicTest {
     }
 
     @Test
+    void closesConnectionAfterRequestWithUndecodedTransferCoding() throws Exception {
+        MatcherAssert.assertThat(
+            "Connection was kept after a request whose body cannot be decoded",
+            new MkDialog(new TkText("undecoded ✗")).output(
+                client -> {
+                    client.send(
+                        BkBasicTest.POST, BkBasicTest.HOST,
+                        "Transfer-Encoding: gzip, chunked", "",
+                        "5", "hello", "0", "", ""
+                    );
+                    client.leave();
+                    return client.rest();
+                }
+            ),
+            Matchers.containsString("Connection: close")
+        );
+    }
+
+    @Test
     void answersSecondRequestSentAfterFirstResponse() throws Exception {
         final String text = "Twice, à l'identique";
         MatcherAssert.assertThat(

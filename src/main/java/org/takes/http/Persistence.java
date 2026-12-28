@@ -28,7 +28,8 @@ import org.takes.rs.RsStatus;
  * response ends. The connection persists by default for HTTP/1.1, only
  * on explicit keep-alive for HTTP/1.0, never when either side asked to
  * close it, never after a HEAD request, whose response is still printed
- * with a body the client does not read, and never when the response
+ * with a body the client does not read, never after a request that does
+ * not tell without doubt where its body ends, and never when the response
  * carries no length and is delimited by the end of the connection.
  * Anything the parsers of takes reject means close, so an odd request
  * never keeps a connection by accident.</p>
@@ -88,7 +89,7 @@ final class Persistence implements Scalar<Boolean> {
                 || Persistence.tokens(
                     new RsHeaders.Base(this.response).header("Connection")
                 ).contains("close")
-                || !this.delimited()) {
+                || !this.framed()) {
                 persistent = false;
             } else {
                 final String version = line.version();
@@ -100,6 +101,10 @@ final class Persistence implements Scalar<Boolean> {
             persistent = false;
         }
         return persistent;
+    }
+
+    private boolean framed() throws IOException {
+        return new Framing(this.request).value() && this.delimited();
     }
 
     private boolean delimited() throws IOException {

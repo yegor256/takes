@@ -173,4 +173,23 @@ final class PersistenceTest {
             Matchers.is(false)
         );
     }
+
+    @Test
+    void closesWhenRequestFramingIsAmbiguous() throws Exception {
+        MatcherAssert.assertThat(
+            "Connection was kept after a request with ambiguous framing",
+            new Persistence(
+                new RqFake(
+                    Arrays.asList(
+                        "POST /sm%C3%BCggle HTTP/1.1",
+                        "Content-Length: 7",
+                        "Transfer-Encoding: chunked"
+                    ),
+                    ""
+                ),
+                new RsText("ambiguous ✗")
+            ).value(),
+            Matchers.is(false)
+        );
+    }
 }
