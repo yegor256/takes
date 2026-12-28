@@ -24,7 +24,7 @@ final class FramingTest {
             "Request without a body was not accepted",
             new Framing(
                 new RqFake(
-                    Arrays.asList("GET /caf%C3%A9 HTTP/1.1", "Host: é"),
+                    Arrays.asList("GET /r%C3%A9sum%C3%A9 HTTP/1.1", "Host: é"),
                     ""
                 )
             ).value(),
