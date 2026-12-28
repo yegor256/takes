@@ -72,4 +72,26 @@ final class CapInputStreamTest {
             Matchers.equalTo(50L)
         );
     }
+
+    @Test
+    void readsWhenCapIsLargerThanMaxInteger() throws IOException {
+        MatcherAssert.assertThat(
+            "Read must fill the buffer when the cap does not fit into an integer",
+            new CapInputStream(
+                new ByteArrayInputStream(new byte[100]), 3_000_000_000L
+            ).read(new byte[10]),
+            Matchers.equalTo(10)
+        );
+    }
+
+    @Test
+    void readsWhenCapIsMultipleOfIntegerRange() throws IOException {
+        MatcherAssert.assertThat(
+            "Read must make progress when the lower half of the cap is zero",
+            new CapInputStream(
+                new ByteArrayInputStream(new byte[100]), 4_294_967_296L
+            ).read(new byte[10]),
+            Matchers.equalTo(10)
+        );
+    }
 }
