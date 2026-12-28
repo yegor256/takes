@@ -5,7 +5,9 @@
 package org.takes.http;
 
 import java.io.ByteArrayInputStream;
+import java.security.SecureRandom;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -38,6 +40,26 @@ final class RsHeadOnceTest {
             "Head of the response was evaluated more than once",
             count.get(),
             Matchers.is(1)
+        );
+    }
+
+    @Test
+    void returnsSameLinesFromOneShotHead() throws Exception {
+        final Iterator<String> lines = Arrays.asList(
+            "HTTP/1.1 203 Non-Authoritative Information",
+            String.format("X-Önce: %d", new SecureRandom().nextInt())
+        ).iterator();
+        final Response response = new RsHeadOnce(
+            new ResponseOf(
+                () -> () -> lines,
+                () -> new ByteArrayInputStream(new byte[0])
+            )
+        );
+        response.head().forEach(line -> { });
+        MatcherAssert.assertThat(
+            "Head read for the second time did not have the same lines",
+            response.head(),
+            Matchers.iterableWithSize(2)
         );
     }
 }
