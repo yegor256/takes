@@ -228,7 +228,7 @@ public final class BkBasic implements Back {
                 new RsClosing(new RsFault(ex, ex.code()))
             ).print(output);
             output.flush();
-            BkBasic.linger(input, socket);
+            new Farewell(input, socket).linger();
             reusable = false;
         }
         return reusable;
@@ -290,7 +290,7 @@ public final class BkBasic implements Back {
             }
             skipped = true;
         } catch (final IOException ex) {
-            BkBasic.linger(input, socket);
+            new Farewell(input, socket).linger();
             skipped = false;
         }
         return skipped;
@@ -304,68 +304,12 @@ public final class BkBasic implements Back {
 
     private static void finish(final Request req, final InputStream body,
         final InputStream input, final Socket socket) throws IOException {
+        final Farewell farewell = new Farewell(input, socket);
         if (BkBasic.bodied(req)) {
-            BkBasic.drain(body, socket);
+            farewell.drain(body);
+        } else {
+            farewell.discard();
         }
-        final byte[] buf = new byte[8192];
-        int count = BkBasic.received(input, buf);
-        while (count > 0) {
-            count = BkBasic.received(input, buf);
-        }
-    }
-
-    private static int received(final InputStream input, final byte[] buf) {
-        int count;
-        try {
-            if (input.available() > 0) {
-                count = input.read(buf);
-            } else {
-                count = -1;
-            }
-        } catch (final IOException ex) {
-            count = -1;
-        }
-        return count;
-    }
-
-    private static void linger(final InputStream input, final Socket socket) {
-        if (BkBasic.shut(socket)) {
-            BkBasic.drain(input, socket);
-        }
-    }
-
-    private static void drain(final InputStream stream, final Socket socket) {
-        final long deadline = System.currentTimeMillis() + 2000L;
-        final byte[] buf = new byte[8192];
-        int count = 0;
-        long remaining = deadline - System.currentTimeMillis();
-        while (count >= 0 && remaining > 0L) {
-            count = BkBasic.drained(stream, socket, buf, remaining);
-            remaining = deadline - System.currentTimeMillis();
-        }
-    }
-
-    private static boolean shut(final Socket socket) {
-        boolean shut;
-        try {
-            socket.shutdownOutput();
-            shut = true;
-        } catch (final IOException | UnsupportedOperationException ex) {
-            shut = false;
-        }
-        return shut;
-    }
-
-    private static int drained(final InputStream input, final Socket socket,
-        final byte[] buf, final long remaining) {
-        int count;
-        try {
-            socket.setSoTimeout(Math.toIntExact(remaining));
-            count = input.read(buf);
-        } catch (final IOException ex) {
-            count = -1;
-        }
-        return count;
     }
 
     @SuppressWarnings("PMD.AvoidCatchingGenericException")

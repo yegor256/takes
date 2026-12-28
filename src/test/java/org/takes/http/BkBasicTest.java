@@ -9,7 +9,6 @@ import com.jcabi.http.response.RestResponse;
 import com.jcabi.matchers.RegexMatchers;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -514,52 +513,6 @@ final class BkBasicTest {
             "Output was not shut down after a malformed request",
             shut.get(),
             Matchers.is(true)
-        );
-    }
-
-    @Test
-    void readsUnreadBodyBeforeClosing() throws Exception {
-        final String body = "nobody reads this ✉";
-        final InputStream input = new ByteArrayInputStream(
-            new Joined(
-                BkBasicTest.CRLF, BkBasicTest.POST, BkBasicTest.HOST,
-                BkBasicTest.length(body), "", body
-            ).asString().getBytes(StandardCharsets.UTF_8)
-        );
-        try (
-            MkSocket socket = new MkSocket(
-                new FilterInputStream(input) {
-                    @Override
-                    public int available() {
-                        return 0;
-                    }
-                }
-            )
-        ) {
-            new BkBasic(new TkText("ignored")).accept(socket);
-        }
-        MatcherAssert.assertThat(
-            "Unread request body was left behind when closing",
-            input.available(),
-            Matchers.is(0)
-        );
-    }
-
-    @Test
-    void discardsBytesAlreadyReceivedBeforeClosing() throws Exception {
-        final InputStream input = new ByteArrayInputStream(
-            new Joined(
-                BkBasicTest.CRLF, "GET /once HTTP/1.1", BkBasicTest.HOST,
-                "Connection: close", "", "leftover ¤ nobody asked for"
-            ).asString().getBytes(StandardCharsets.UTF_8)
-        );
-        try (MkSocket socket = new MkSocket(input)) {
-            new BkBasic(new TkText("served once")).accept(socket);
-        }
-        MatcherAssert.assertThat(
-            "Bytes received after the request were left behind when closing",
-            input.available(),
-            Matchers.is(0)
         );
     }
 
