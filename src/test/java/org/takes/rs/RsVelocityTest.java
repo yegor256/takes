@@ -4,7 +4,9 @@
  */
 package org.takes.rs;
 
+import java.io.File;
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
@@ -50,13 +52,13 @@ final class RsVelocityTest {
     }
 
     @Test
-    void useTemplateFolder() throws IOException {
+    void useTemplateFolder() throws IOException, URISyntaxException {
         MatcherAssert.assertThat(
             "Velocity template from resource folder must render correctly",
             IOUtils.toString(
                 new RsVelocity(
-                    RsVelocityTest.class.getResource(
-                        "/vtl"
+                    new File(
+                        RsVelocityTest.class.getResource("/vtl").toURI()
                     ).getPath(),
                     RsVelocityTest.class.getResourceAsStream(
                         "/vtl/simple.vm"

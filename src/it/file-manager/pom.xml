@@ -19,6 +19,10 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
+        <!--
+        jcabi-log 0.24.3 still pulls slf4j-api 2.0.16, while
+        slf4j-reload4j pulls 2.0.20; enforcer requires the upper bound.
+        -->
         <groupId>org.slf4j</groupId>
         <artifactId>slf4j-api</artifactId>
         <version>2.0.20</version>
@@ -65,6 +69,12 @@
       <artifactId>jcabi-log</artifactId>
       <version>0.24.3</version>
       <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>2.0.20</version>
+      <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>org.slf4j</groupId>
@@ -117,7 +127,7 @@
           <plugin>
             <groupId>org.codehaus.mojo</groupId>
             <artifactId>build-helper-maven-plugin</artifactId>
-            <version>3.8.0</version>
+            <version>3.9.0</version>
             <executions>
               <execution>
                 <goals>
