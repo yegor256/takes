@@ -16,9 +16,10 @@ import java.net.Socket;
  * the response it has not read yet. This object takes those bytes away
  * first: it reads what is left of a request body, drops the bytes
  * already received, or, when a request could not be read at all, shuts
- * the output down and reads until the client closes. It never waits
- * longer than its budget and never throws, since a connection that
- * breaks while being closed is simply closed.</p>
+ * the output down and reads until the client closes. All the reading of
+ * one farewell shares a single budget, so a client that never stops
+ * sending cannot hold the thread, and nothing is thrown, since a
+ * connection that breaks while being closed is simply closed.</p>
  *
  * @since 1.20
  */
@@ -69,19 +70,16 @@ final class Farewell {
      * @param body Body of the request
      */
     void drain(final InputStream body) {
-        this.read(body);
-        this.discard();
+        final long deadline = System.currentTimeMillis() + this.budget;
+        this.read(body, deadline);
+        this.drop(deadline);
     }
 
     /**
      * Drop the bytes already received, without waiting for more.
      */
     void discard() {
-        final byte[] buf = new byte[8192];
-        int count = this.received(buf);
-        while (count > 0) {
-            count = this.received(buf);
-        }
+        this.drop(System.currentTimeMillis() + this.budget);
     }
 
     /**
@@ -89,18 +87,25 @@ final class Farewell {
      */
     void linger() {
         if (this.shut()) {
-            this.read(this.input);
+            this.read(this.input, System.currentTimeMillis() + this.budget);
         }
     }
 
-    private void read(final InputStream stream) {
-        final long deadline = System.currentTimeMillis() + this.budget;
+    private void read(final InputStream stream, final long deadline) {
         final byte[] buf = new byte[8192];
         int count = 0;
         long remaining = deadline - System.currentTimeMillis();
         while (count >= 0 && remaining > 0L) {
             count = this.awaited(stream, buf, remaining);
             remaining = deadline - System.currentTimeMillis();
+        }
+    }
+
+    private void drop(final long deadline) {
+        final byte[] buf = new byte[8192];
+        int count = this.received(buf);
+        while (count > 0 && System.currentTimeMillis() < deadline) {
+            count = this.received(buf);
         }
     }
 

@@ -57,9 +57,9 @@ import org.takes.rs.RsPrint;
  * the socket's own read timeout expires in the middle of a request
  * head</li>
  * <li>Closes at once after an exchange that does not persist: it first
- * reads what is left of the declared request body, for two seconds at
- * most, and drops the bytes already received, so the response is not
- * lost to a TCP reset, but it does not wait for the client</li>
+ * reads what is left of the declared request body and drops the bytes
+ * already received, for two seconds at most in all, so the response is
+ * not lost to a TCP reset, but it does not wait for the client</li>
  * <li>Lingers only when a request could not be read: it then shuts its
  * output down and reads until the client closes, for two seconds at
  * most</li>

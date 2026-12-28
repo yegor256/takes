@@ -8,8 +8,10 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.time.Duration;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -55,5 +57,36 @@ final class FarewellTest {
             input.available(),
             Matchers.is(0)
         );
+    }
+
+    @Test
+    void stopsDiscardingWhenClientNeverStopsSending() throws Exception {
+        final SecureRandom random = new SecureRandom();
+        final InputStream input = new InputStream() {
+            @Override
+            public int read() {
+                return random.nextInt(256);
+            }
+
+            @Override
+            public int read(final byte[] buf, final int off, final int len) {
+                random.nextBytes(buf);
+                return len;
+            }
+
+            @Override
+            public int available() {
+                return 1 + random.nextInt(8192);
+            }
+        };
+        try (MkSocket socket = new MkSocket(input)) {
+            Assertions.assertTimeoutPreemptively(
+                Duration.ofSeconds(3L),
+                () -> new Farewell(
+                    input, socket, 100L + random.nextInt(200)
+                ).discard(),
+                "Discarding outlived its budget while the client kept sending"
+            );
+        }
     }
 }
