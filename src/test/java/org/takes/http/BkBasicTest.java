@@ -12,9 +12,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
@@ -73,7 +71,9 @@ final class BkBasicTest {
 
     @Test
     void handlesSocket() throws Exception {
-        final MkSocket socket = BkBasicTest.createMockSocket();
+        final MkSocket socket = new MkSocket(
+            BkBasicTest.request("GET /mock HTTP/1.1")
+        );
         final ByteArrayOutputStream baos = socket.bufferedOutput();
         final String hello = "Hello World";
         new BkBasic(new TkText(hello)).accept(socket);
@@ -194,57 +194,61 @@ final class BkBasicTest {
     @Test
     void endsChunkedBodyWhileConnectionStaysOpen() throws Exception {
         final String text = "Hello Chunked!";
-        final StringBuilder body = new StringBuilder();
-        try (ServerSocket server = new ServerSocket(0)) {
-            final Thread thread = new Thread(
-                () -> {
-                    try {
-                        new BkBasic(
-                            req -> {
-                                body.append(
-                                    new String(
-                                        req.body().readAllBytes(),
-                                        StandardCharsets.UTF_8
-                                    )
-                                );
-                                return new RsText("done");
-                            }
-                        ).accept(server.accept());
-                    } catch (final IOException exception) {
-                        throw new IllegalStateException(exception);
-                    }
-                }
-            );
-            thread.start();
-            try (
-                Socket socket = new Socket(
-                    InetAddress.getLoopbackAddress(),
-                    server.getLocalPort()
-                )
-            ) {
-                socket.setSoTimeout(3000);
-                socket.getOutputStream().write(
-                    new Joined(
-                        BkBasicTest.CRLF,
-                        BkBasicTest.POST,
-                        BkBasicTest.HOST,
-                        "Connection: close",
-                        "Transfer-Encoding: chunked",
-                        "",
-                        "e",
-                        text,
-                        "0",
-                        ""
-                    ).asString().getBytes(StandardCharsets.UTF_8)
-                );
-                socket.getInputStream().readAllBytes();
-            }
-            thread.join(3000);
-        }
         MatcherAssert.assertThat(
             "Chunked body must end without waiting for the socket to close",
-            body.toString(),
-            Matchers.equalTo(text)
+            new MkDialog(
+                new BkBasic(req -> new RsText(req.body())), 3000
+            ).output(
+                client -> {
+                    client.send(
+                        BkBasicTest.POST, BkBasicTest.HOST,
+                        "Transfer-Encoding: chunked", "",
+                        "e", text, "0", "", ""
+                    );
+                    return client.rest();
+                }
+            ),
+            Matchers.endsWith(text)
+        );
+    }
+
+    @Test
+    void endsKeptConnectionAtIdleTimeoutAfterChunkedRequest() throws Exception {
+        MatcherAssert.assertThat(
+            "Kept connection outlived the idle timeout after a chunked request",
+            new MkDialog(new BkBasic(new TkText("chunked ✓"), 300), 0).ended(
+                client -> {
+                    client.send(
+                        BkBasicTest.POST, BkBasicTest.HOST,
+                        "Transfer-Encoding: chunked", "",
+                        "5", "hello", "0", "", ""
+                    );
+                    client.rest();
+                }
+            ),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void answersRequestSentAfterChunkedRequestWithTrailer() throws Exception {
+        final String line = "GET /after/trailer HTTP/1.1";
+        MatcherAssert.assertThat(
+            "Request following a chunked one with a trailer was not answered",
+            new MkDialog(
+                req -> new RsText(req.head().iterator().next())
+            ).output(
+                client -> {
+                    client.send(
+                        BkBasicTest.POST, BkBasicTest.HOST,
+                        "Transfer-Encoding: chunked", "",
+                        "5", "hello", "0", "X-Checksum: 7e1", "",
+                        line, BkBasicTest.HOST, "Connection: close", "", ""
+                    );
+                    return client.rest();
+                }
+            ),
+            Matchers.endsWith(line)
         );
     }
 
@@ -873,25 +877,12 @@ final class BkBasicTest {
         );
     }
 
-    private static MkSocket createMockSocket() throws Exception {
-        return new MkSocket(
-            new ByteArrayInputStream(
-                new BytesOf(
-                    new Joined(
-                        BkBasicTest.CRLF,
-                        "GET / HTTP/1.1",
-                        BkBasicTest.HOST,
-                        "Content-Length: 2",
-                        "",
-                        "hi"
-                    )
-                ).asBytes()
-            )
-        );
-    }
-
     private static Request capturedRequest() throws Exception {
-        try (Socket socket = BkBasicTest.createMockSocket()) {
+        try (
+            Socket socket = new MkSocket(
+                BkBasicTest.request("GET /mock HTTP/1.1")
+            )
+        ) {
             final AtomicReference<Request> ref = new AtomicReference<>();
             new BkBasic(
                 req -> {
@@ -908,40 +899,14 @@ final class BkBasicTest {
 
     private String responseForPath(final String method, final String path)
         throws Exception {
-        final ByteArrayOutputStream output = new ByteArrayOutputStream();
-        try (ServerSocket server = new ServerSocket(0)) {
-            new Thread(
-                () -> {
-                    try {
-                        new BkBasic(
-                            new TkFork(
-                                new FkRegex("/", new TkText("hello"))
-                            )
-                        ).accept(server.accept());
-                    } catch (final IOException ex) {
-                        throw new IllegalStateException(ex);
-                    }
-                }
-            ).start();
-            try (
-                Socket socket = new Socket(server.getInetAddress(), server.getLocalPort());
-                OutputStream socketOutBuffer = socket.getOutputStream();
-                InputStream sockerInStream = socket.getInputStream()
-            ) {
-                socketOutBuffer.write(
-                    new RqPrint(new RqFake(method, path))
-                        .asString().getBytes(StandardCharsets.UTF_8)
-                );
-                socket.shutdownOutput();
-                final byte[] buffer = new byte[4096];
-                for (
-                    int count = sockerInStream.read(buffer); count != -1;
-                    count = sockerInStream.read(buffer)
-                ) {
-                    output.write(buffer, 0, count);
-                }
+        return new MkDialog(
+            new BkBasic(new TkFork(new FkRegex("/", new TkText("hello")))), 0
+        ).output(
+            client -> {
+                client.send(new RqPrint(new RqFake(method, path)).asString());
+                client.leave();
+                return client.rest();
             }
-        }
-        return output.toString(StandardCharsets.UTF_8);
+        );
     }
 }

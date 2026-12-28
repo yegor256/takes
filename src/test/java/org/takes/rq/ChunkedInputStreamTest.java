@@ -166,6 +166,26 @@ final class ChunkedInputStreamTest {
         }
     }
 
+    @Test
+    void consumesTrailerSectionAfterLastChunk() throws IOException {
+        final String next = "next ⏭ message";
+        final InputStream origin = IOUtils.toInputStream(
+            new Joined(
+                String.valueOf((char) 13) + (char) 10,
+                "5", "hello", "0", "X-Checksum: 9f3c", "", next
+            ).toString(),
+            StandardCharsets.UTF_8
+        );
+        try (InputStream stream = new ChunkedInputStream(origin)) {
+            stream.read(new byte[16]);
+        }
+        MatcherAssert.assertThat(
+            "Trailer section was left in the stream after the last chunk",
+            IOUtils.toString(origin, StandardCharsets.UTF_8),
+            Matchers.equalTo(next)
+        );
+    }
+
     private static InputStream stream(final String data) {
         return new ChunkedInputStream(
             IOUtils.toInputStream(

@@ -23,7 +23,10 @@ import org.cactoos.text.UncheckedText;
  * that use chunked transfer encoding as specified in RFC 2616. It handles
  * the chunk size parsing (including hexadecimal format and optional comments),
  * CRLF validation, and proper end-of-stream detection when the final
- * zero-length chunk is encountered.</p>
+ * zero-length chunk is encountered. It then reads the trailer section
+ * too, up to and including the empty line that ends the message, or up
+ * to the end of the stream, so the next message on the same connection
+ * starts where it should.</p>
  *
  * <p>The implementation includes a finite state machine for robust parsing
  * of chunk headers and handles quoted strings within chunk extensions.</p>
@@ -144,7 +147,27 @@ final class ChunkedInputStream extends InputStream {
         this.pos = 0;
         if (this.size == 0) {
             this.eof = true;
+            this.trailer();
         }
+    }
+
+    private void trailer() throws IOException {
+        int length = ChunkedInputStream.line(this.origin);
+        while (length > 0) {
+            length = ChunkedInputStream.line(this.origin);
+        }
+    }
+
+    private static int line(final InputStream stream) throws IOException {
+        int length = 0;
+        int next = stream.read();
+        while (next >= 0 && next != '\n') {
+            if (next != '\r') {
+                ++length;
+            }
+            next = stream.read();
+        }
+        return length;
     }
 
     private static int chunkSize(final InputStream stream) throws IOException {
