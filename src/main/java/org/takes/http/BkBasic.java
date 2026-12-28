@@ -79,8 +79,15 @@ import org.takes.rs.RsPrint;
  *  Once its first byte arrives, the head is read only under the socket's
  *  own read timeout, which is zero, meaning forever, by default, and
  *  which limits each single read anyway, so a client sending one byte at
- *  a time keeps the connection busy forever. Answer 408 and close once
- *  the whole head takes longer than a fixed budget.
+ *  a time keeps the connection busy forever. A stray CRLF left after a
+ *  body on a kept connection is such a first byte: peeked() succeeds,
+ *  the idle timeout is switched off, and RqLive then waits for a request
+ *  line that may never come. The same holds for a chunked body: one
+ *  read of ChunkedInputStream makes many socket reads, for chunk sizes
+ *  and for the trailer section, so the deadline of Farewell, checked
+ *  between reads only, does not bound it. Answer 408 and close once the
+ *  whole head takes longer than a fixed budget, and bound the reading of
+ *  a body being skipped or drained in the same way.
  * @todo #1748:30min Close with lingering when ready() gives up on an idle
  *  connection. A request arriving at the very moment the idle timeout
  *  expires is now lost with a TCP reset instead of being drained.

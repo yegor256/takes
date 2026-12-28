@@ -7,10 +7,14 @@ package org.takes.rq;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Collection;
 import org.apache.commons.io.IOUtils;
 import org.cactoos.text.Joined;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -183,6 +187,60 @@ final class ChunkedInputStreamTest {
             "Trailer section was left in the stream after the last chunk",
             IOUtils.toString(origin, StandardCharsets.UTF_8),
             Matchers.equalTo(next)
+        );
+    }
+
+    @Test
+    void rejectsTrailerBeyondLimit() throws IOException {
+        try (InputStream stream = ChunkedInputStreamTest.oversized()) {
+            MatcherAssert.assertThat(
+                "Trailer section beyond the limit was not rejected",
+                Assertions.assertThrows(
+                    IOException.class, stream::read
+                ).getMessage(),
+                Matchers.containsString("Trailer")
+            );
+        }
+    }
+
+    @Test
+    void rejectsEveryReadAfterTrailerBeyondLimit() throws IOException {
+        int failures = 0;
+        try (InputStream stream = ChunkedInputStreamTest.oversized()) {
+            for (int attempt = 0; attempt < 3; ++attempt) {
+                try {
+                    stream.read(new byte[16]);
+                } catch (final IOException ex) {
+                    ++failures;
+                }
+            }
+        }
+        MatcherAssert.assertThat(
+            "Stream went on after rejecting its trailer section",
+            failures,
+            Matchers.is(3)
+        );
+    }
+
+    private static InputStream oversized() {
+        final SecureRandom random = new SecureRandom();
+        final Collection<String> lines = new ArrayList<>(800);
+        lines.add("0");
+        final int total = 600 + random.nextInt(100);
+        for (int line = 0; line < total; ++line) {
+            lines.add(
+                String.format("X-Trailer-%d: %08x é", line, random.nextInt())
+            );
+        }
+        lines.add("");
+        lines.add("GET /smuggled HTTP/1.1");
+        return new ChunkedInputStream(
+            IOUtils.toInputStream(
+                new Joined(
+                    String.valueOf((char) 13) + (char) 10, lines
+                ).toString(),
+                StandardCharsets.UTF_8
+            )
         );
     }
 

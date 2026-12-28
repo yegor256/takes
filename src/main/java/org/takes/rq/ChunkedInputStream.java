@@ -26,7 +26,9 @@ import org.cactoos.text.UncheckedText;
  * zero-length chunk is encountered. It then reads the trailer section
  * too, up to and including the empty line that ends the message, or up
  * to the end of the stream, so the next message on the same connection
- * starts where it should.</p>
+ * starts where it should. A trailer section larger than 8192 bytes is
+ * rejected, and so is every read that follows, so its remainder is never
+ * taken for the end of the body.</p>
  *
  * <p>The implementation includes a finite state machine for robust parsing
  * of chunk headers and handles quoted strings within chunk extensions.</p>
@@ -35,6 +37,11 @@ import org.cactoos.text.UncheckedText;
  * @since 0.31.2
  */
 final class ChunkedInputStream extends InputStream {
+
+    /**
+     * The largest trailer section accepted, in bytes.
+     */
+    private static final int TRAILER = 8192;
 
     /**
      * The inputstream that we're wrapping.
@@ -60,6 +67,11 @@ final class ChunkedInputStream extends InputStream {
      * True if we've reached the end of stream.
      */
     private boolean eof;
+
+    /**
+     * How many bytes of the trailer section were read.
+     */
+    private int tail;
 
     /**
      * Ctor.
@@ -139,35 +151,46 @@ final class ChunkedInputStream extends InputStream {
     }
 
     private void nextChunk() throws IOException {
-        if (!this.bof) {
-            this.readCrlf();
+        if (this.bof || this.size > 0) {
+            if (!this.bof) {
+                this.readCrlf();
+            }
+            this.size = ChunkedInputStream.chunkSize(this.origin);
+            this.bof = false;
+            this.pos = 0;
         }
-        this.size = ChunkedInputStream.chunkSize(this.origin);
-        this.bof = false;
-        this.pos = 0;
         if (this.size == 0) {
-            this.eof = true;
             this.trailer();
+            this.eof = true;
         }
     }
 
     private void trailer() throws IOException {
-        int length = ChunkedInputStream.line(this.origin);
-        while (length > 0) {
-            length = ChunkedInputStream.line(this.origin);
+        int length = 0;
+        int next = this.tailed();
+        while (next >= 0 && (next != '\n' || length > 0)) {
+            if (next == '\n') {
+                length = 0;
+            } else if (next != '\r') {
+                ++length;
+            }
+            next = this.tailed();
         }
     }
 
-    private static int line(final InputStream stream) throws IOException {
-        int length = 0;
-        int next = stream.read();
-        while (next >= 0 && next != '\n') {
-            if (next != '\r') {
-                ++length;
-            }
-            next = stream.read();
+    private int tailed() throws IOException {
+        if (this.tail >= ChunkedInputStream.TRAILER) {
+            throw new IOException(
+                new UncheckedText(
+                    new FormattedText(
+                        "Trailer section of chunked body exceeds %d bytes",
+                        ChunkedInputStream.TRAILER
+                    )
+                ).asString()
+            );
         }
-        return length;
+        ++this.tail;
+        return this.origin.read();
     }
 
     private static int chunkSize(final InputStream stream) throws IOException {
