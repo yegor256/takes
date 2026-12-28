@@ -46,8 +46,8 @@ import org.takes.rs.RsPrint;
  * and, from one second on, {@code Keep-Alive: timeout=N} in whole
  * seconds; the connection ends when the client closes or resets it, when
  * the exchange cannot persist, in which case the response carries
- * {@code Connection: close}, or when no request starts within the idle
- * timeout</li>
+ * {@code Connection: close}, when the body printed is not the one the
+ * head declared, or when no request starts within the idle timeout</li>
  * <li>Applies the idle timeout only to the wait for the first byte of a
  * next request on a kept connection; the first request of a connection,
  * and then every head and body, are read under the socket's own read
@@ -219,8 +219,9 @@ public final class BkBasic implements Back {
             reusable = this.keep
                 && new Persistence(live, response).value();
             if (reusable) {
-                new RsPrint(new RsKeeping(response, this.idle))
-                    .print(output);
+                reusable = new Delivery(
+                    new RsKeeping(response, this.idle)
+                ).exact(output);
             } else {
                 new RsPrint(new RsClosing(response)).print(output);
             }

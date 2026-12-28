@@ -271,6 +271,31 @@ final class BkBasicTest {
     }
 
     @Test
+    void closesConnectionAfterResponseWithUndeclaredBody() throws Exception {
+        MatcherAssert.assertThat(
+            "Connection was kept after a 204 response that had a body",
+            new MkDialog(
+                req -> new ResponseOf(
+                    Collections.singletonList("HTTP/1.1 204 No Content"),
+                    new ByteArrayInputStream(
+                        "undeclared ☠".getBytes(StandardCharsets.UTF_8)
+                    )
+                )
+            ).output(
+                client -> {
+                    client.send(
+                        "GET /one HTTP/1.1", BkBasicTest.HOST, "",
+                        "GET /two HTTP/1.1", BkBasicTest.HOST,
+                        "Connection: close", "", ""
+                    );
+                    return client.rest();
+                }
+            ),
+            Matchers.not(RegexMatchers.containsPattern("(?s)204.*204"))
+        );
+    }
+
+    @Test
     void answersSecondRequestSentAfterFirstResponse() throws Exception {
         final String text = "Twice, à l'identique";
         MatcherAssert.assertThat(
