@@ -222,6 +222,140 @@ final class ChunkedInputStreamTest {
         );
     }
 
+    @Test
+    void rejectsTrailerLineEndedByBareLineFeed() throws IOException {
+        try (
+            InputStream stream = ChunkedInputStreamTest.raw(
+                String.format(
+                    "0%c%cX-Sum: 9f3c ✓%c%cGET /smuggled HTTP/1.1%c%c",
+                    (char) 13, (char) 10, (char) 10, (char) 10,
+                    (char) 13, (char) 10
+                )
+            )
+        ) {
+            MatcherAssert.assertThat(
+                "Trailer line ended by a bare LF was not rejected",
+                Assertions.assertThrows(
+                    IOException.class, () -> stream.read(new byte[16])
+                ).getMessage(),
+                Matchers.containsString("CRLF")
+            );
+        }
+    }
+
+    @Test
+    void rejectsTrailerLineEndedByRepeatedCarriageReturn() throws IOException {
+        try (
+            InputStream stream = ChunkedInputStreamTest.raw(
+                String.format(
+                    "0%c%c%c%c%c%cGET /smuggled HTTP/1.1%c%c",
+                    (char) 13, (char) 10, (char) 13, (char) 13, (char) 13,
+                    (char) 10, (char) 13, (char) 10
+                )
+            )
+        ) {
+            MatcherAssert.assertThat(
+                "Trailer line ended by a bare CR was not rejected",
+                Assertions.assertThrows(
+                    IOException.class, () -> stream.read(new byte[16])
+                ).getMessage(),
+                Matchers.containsString("CRLF")
+            );
+        }
+    }
+
+    @Test
+    void rejectsEveryReadAfterBareLineFeedInTrailer() throws IOException {
+        int failures = 0;
+        try (
+            InputStream stream = ChunkedInputStreamTest.raw(
+                String.format(
+                    "0%c%cX-A: 1%cX-B: 2%c%c%c%c",
+                    (char) 13, (char) 10, (char) 10, (char) 13, (char) 10,
+                    (char) 13, (char) 10
+                )
+            )
+        ) {
+            for (int attempt = 0; attempt < 3; ++attempt) {
+                try {
+                    stream.read(new byte[16]);
+                } catch (final IOException ex) {
+                    ++failures;
+                }
+            }
+        }
+        MatcherAssert.assertThat(
+            "Stream went on after rejecting a line end in its trailer",
+            failures,
+            Matchers.is(3)
+        );
+    }
+
+    @Test
+    void rejectsNegativeChunkSize() throws IOException {
+        try (
+            InputStream stream = ChunkedInputStreamTest.lines(
+                "-1", "smuggled ☠ body", "0", "", ""
+            )
+        ) {
+            MatcherAssert.assertThat(
+                "Negative chunk size was not rejected",
+                Assertions.assertThrows(
+                    IOException.class, () -> stream.read(new byte[32])
+                ).getMessage(),
+                Matchers.containsString("Bad chunk size")
+            );
+        }
+    }
+
+    @Test
+    void rejectsSignedChunkSize() throws IOException {
+        try (
+            InputStream stream = ChunkedInputStreamTest.lines(
+                "+5", "hello", "0", "", ""
+            )
+        ) {
+            MatcherAssert.assertThat(
+                "Chunk size with a sign was not rejected",
+                Assertions.assertThrows(
+                    IOException.class, () -> stream.read(new byte[32])
+                ).getMessage(),
+                Matchers.containsString("Bad chunk size")
+            );
+        }
+    }
+
+    @Test
+    void rejectsChunkSizeAfterWhitespace() throws IOException {
+        try (
+            InputStream stream = ChunkedInputStreamTest.lines(
+                " 5", "hello", "0", "", ""
+            )
+        ) {
+            MatcherAssert.assertThat(
+                "Chunk size after whitespace was not rejected",
+                Assertions.assertThrows(
+                    IOException.class, () -> stream.read(new byte[32])
+                ).getMessage(),
+                Matchers.containsString("Bad chunk size")
+            );
+        }
+    }
+
+    private static InputStream lines(final String... lines) {
+        return ChunkedInputStreamTest.raw(
+            new Joined(
+                String.valueOf((char) 13) + (char) 10, lines
+            ).toString()
+        );
+    }
+
+    private static InputStream raw(final String data) {
+        return new ChunkedInputStream(
+            IOUtils.toInputStream(data, StandardCharsets.UTF_8)
+        );
+    }
+
     private static InputStream oversized() {
         final SecureRandom random = new SecureRandom();
         final Collection<String> lines = new ArrayList<>(800);
