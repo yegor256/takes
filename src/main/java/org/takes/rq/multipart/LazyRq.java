@@ -53,10 +53,12 @@ final class LazyRq implements Request {
     private Request delegate() throws IOException {
         if (this.cached == null) {
             this.cached = new RqWithHeader(
-                new RqLive(
-                    new TempInputStream(
-                        new InputStreamOf(this.file),
-                        this.file
+                new Utf8Head(
+                    new RqLive(
+                        new TempInputStream(
+                            new InputStreamOf(this.file),
+                            this.file
+                        )
                     )
                 ),
                 "Content-Length",

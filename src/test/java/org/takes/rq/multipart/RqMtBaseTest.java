@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.takes.Request;
 import org.takes.facets.hamcrest.HmHeader;
 import org.takes.rq.RqFake;
+import org.takes.rq.RqHeaders;
 import org.takes.rq.RqPrint;
 import org.takes.rq.RqWithHeaders;
 
@@ -175,6 +176,44 @@ final class RqMtBaseTest {
                     multipart.part(name).iterator().next()
                 ).printBody(),
                 Matchers.equalTo("hello")
+            );
+        } finally {
+            multipart.body().close();
+        }
+    }
+
+    @Test
+    void readsUtfEightFilenameFromRetrievedPart() throws IOException {
+        final String disposition =
+            "form-data; name=\"file\"; filename=\"teść.txt\"";
+        final byte[] body = new Joined(
+            RqMtBaseTest.CRLF,
+            RqMtBaseTest.BODY_ELEMENT,
+            RqMtBaseTest.contentDispositionHeader(disposition),
+            "",
+            "hello",
+            RqMtBaseTest.BODY_ELEMENT
+        ).toString().getBytes(StandardCharsets.UTF_8);
+        final RqMtBase multipart = new RqMtBase(
+            new RqFake(
+                Arrays.asList(
+                    "POST /h?a=6 HTTP/1.1",
+                    "Host: rtw.example.com",
+                    RqMtBaseTest.CONTENT_TYPE,
+                    RqMtBaseTest.contentLengthHeader(body.length)
+                ),
+                body
+            )
+        );
+        try {
+            MatcherAssert.assertThat(
+                "UTF-8 filename must survive in the header of the retrieved part",
+                new RqHeaders.Base(
+                    multipart.part("file").iterator().next()
+                ).header("content-disposition")
+                    .iterator()
+                    .next(),
+                Matchers.containsString("filename=\"teść.txt\"")
             );
         } finally {
             multipart.body().close();

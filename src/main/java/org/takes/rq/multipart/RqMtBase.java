@@ -60,9 +60,7 @@ import org.takes.rq.RqMultipart;
 public final class RqMtBase implements RqMultipart {
 
     /**
-     * The encoding used to create the request. It also decodes the octets
-     * of the Content-Disposition header of a part, because the head of
-     * the part is decoded by RqLive as ISO-8859-1 octets.
+     * The encoding used to create the request.
      */
     private static final Charset ENCODING = StandardCharsets.UTF_8;
 
@@ -261,11 +259,8 @@ public final class RqMtBase implements RqMultipart {
         final Collection<Request> reqs) throws IOException {
         final Map<String, List<Request>> map = new HashMap<>(reqs.size());
         for (final Request req : reqs) {
-            final String header = new String(
-                new RqHeaders.Smart(req).single("Content-Disposition")
-                    .getBytes(StandardCharsets.ISO_8859_1),
-                RqMtBase.ENCODING
-            );
+            final String header =
+                new RqHeaders.Smart(req).single("Content-Disposition");
             final Matcher matcher = RqMtBase.NAME.matcher(header);
             if (!matcher.matches()) {
                 throw new HttpException(
