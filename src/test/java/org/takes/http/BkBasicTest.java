@@ -43,7 +43,7 @@ import org.takes.tk.TkText;
  *
  * @since 0.15.2
  */
-@SuppressWarnings("PMD.UnnecessaryLocalRule")
+@SuppressWarnings({"PMD.UnnecessaryLocalRule", "PMD.GodClass"})
 final class BkBasicTest {
 
     /**
@@ -292,6 +292,24 @@ final class BkBasicTest {
                 }
             ),
             Matchers.not(RegexMatchers.containsPattern("(?s)204.*204"))
+        );
+    }
+
+    @Test
+    void closesConnectionAfterRequestExpectingContinue() throws Exception {
+        final String text = "expectation ✗ unmet";
+        MatcherAssert.assertThat(
+            "Connection was kept after a request expecting 100 Continue",
+            new MkDialog(new TkText(text)).output(
+                client -> {
+                    client.send(
+                        BkBasicTest.POST, BkBasicTest.HOST,
+                        "Expect: 100-continue", "Content-Length: 12", "", ""
+                    );
+                    return client.until(text);
+                }
+            ),
+            Matchers.containsString("Connection: close")
         );
     }
 

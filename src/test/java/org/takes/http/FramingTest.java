@@ -181,4 +181,46 @@ final class FramingTest {
             Matchers.is(false)
         );
     }
+
+    @Test
+    void rejectsChunkedBodyOfLegacyRequest() throws Exception {
+        MatcherAssert.assertThat(
+            "Chunked body of an HTTP/1.0 request was accepted",
+            new Framing(
+                new RqFake(
+                    Arrays.asList(
+                        String.format(
+                            "POST /old/%d HTTP/1.0",
+                            new SecureRandom().nextInt(10_000)
+                        ),
+                        "Connection: keep-alive",
+                        "Transfer-Encoding: chunked"
+                    ),
+                    ""
+                )
+            ).value(),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
+    void rejectsRequestExpectingContinue() throws Exception {
+        MatcherAssert.assertThat(
+            "Request expecting 100 Continue was accepted",
+            new Framing(
+                new RqFake(
+                    Arrays.asList(
+                        "PUT /upload/52 HTTP/1.1",
+                        String.format(
+                            "Content-Length: %d",
+                            new SecureRandom().nextInt(Integer.MAX_VALUE)
+                        ),
+                        "expect: 100-Continue"
+                    ),
+                    ""
+                )
+            ).value(),
+            Matchers.is(false)
+        );
+    }
 }

@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 import org.cactoos.Scalar;
 import org.takes.Request;
 import org.takes.rq.RqHeaders;
+import org.takes.rq.RqRequestLine;
 
 /**
  * Decision whether a request tells without doubt where its body ends.
@@ -19,7 +20,9 @@ import org.takes.rq.RqHeaders;
  * knows where that body ends, and knows it in the same way as any proxy
  * standing in front of it. The framing is sound when the request has no
  * body at all, a single Content-Length made of digits alone, or a single
- * Transfer-Encoding equal to chunked, and never both. Anything else is
+ * Transfer-Encoding equal to chunked in an HTTP/1.1 request, and never
+ * both. A request with an Expect header is not sound either, since it
+ * does not tell whether its body follows the head. Anything else is
  * ambiguous, or cannot be decoded here, and must not be followed by
  * another request on the same connection.</p>
  *
@@ -34,6 +37,13 @@ import org.takes.rq.RqHeaders;
  *  alone, so "gzip, chunked" hands the take the raw stream as a body
  *  that has no end. For now such a request is served and the connection
  *  is closed after it, two seconds later at most.
+ * @todo #1748:30min Send 100 Continue to a request that expects it. The
+ *  back never sends the interim response, so a client waiting for it
+ *  holds its body back and nobody can tell whether a body follows the
+ *  head. For now a request with an Expect header is served and the
+ *  connection is closed after it. Send HTTP/1.1 100 Continue when the
+ *  take first reads the body, answer 417 to any other expectation, then
+ *  let such a request keep the connection.
  */
 final class Framing implements Scalar<Boolean> {
 
@@ -67,8 +77,15 @@ final class Framing implements Scalar<Boolean> {
                 && Framing.NUMBER.matcher(lengths.get(0)).matches();
         } else {
             sound = lengths.isEmpty() && codings.size() == 1
-                && "chunked".equalsIgnoreCase(codings.get(0));
+                && "chunked".equalsIgnoreCase(codings.get(0))
+                && this.modern();
         }
-        return sound;
+        return sound && headers.header("Expect").isEmpty();
+    }
+
+    private boolean modern() throws IOException {
+        return "HTTP/1.1".equals(
+            new RqRequestLine.Base(this.request).version()
+        );
     }
 }
