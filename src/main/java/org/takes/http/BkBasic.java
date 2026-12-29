@@ -48,6 +48,10 @@ import org.takes.rs.RsPrint;
  * the exchange cannot persist, in which case the response carries
  * {@code Connection: close}, when the body printed is not the one the
  * head declared, or when no request starts within the idle timeout</li>
+ * <li>Gives the take an empty body, when it keeps connections, for a
+ * request that declares none, with neither {@code Content-Length} nor
+ * {@code Transfer-Encoding}, so a take that reads the body does not
+ * read the next request instead</li>
  * <li>Applies the idle timeout only to the wait for the first byte of a
  * next request on a kept connection; the first request of a connection,
  * and then every head and body, are read under the socket's own read
@@ -210,9 +214,7 @@ public final class BkBasic implements Back {
         boolean reusable;
         try {
             final Request live = new HeadOnce(BkBasic.live(input, socket));
-            final InputStream body = new RqChunk(
-                new RqLengthAware(live)
-            ).body();
+            final InputStream body = this.body(live);
             final Response response = new RsHeadOnce(
                 this.response(new RequestOf(live, () -> body))
             );
@@ -240,6 +242,16 @@ public final class BkBasic implements Back {
             reusable = false;
         }
         return reusable;
+    }
+
+    private InputStream body(final Request req) throws IOException {
+        final Request sized;
+        if (this.keep && !BkBasic.bodied(req)) {
+            sized = new RqWithHeader(req, "Content-Length", "0");
+        } else {
+            sized = req;
+        }
+        return new RqChunk(new RqLengthAware(sized)).body();
     }
 
     private boolean ready(final PushbackInputStream input,

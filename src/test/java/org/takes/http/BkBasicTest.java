@@ -16,6 +16,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.concurrent.atomic.AtomicReference;
@@ -36,6 +37,7 @@ import org.takes.rq.RqPrint;
 import org.takes.rq.RqSocket;
 import org.takes.rs.ResponseOf;
 import org.takes.rs.RsText;
+import org.takes.tk.TkReadAlways;
 import org.takes.tk.TkText;
 
 /**
@@ -310,6 +312,30 @@ final class BkBasicTest {
                 }
             ),
             Matchers.containsString("Connection: close")
+        );
+    }
+
+    @Test
+    void answersPipelinedRequestWhenTakeReadsUndeclaredBody() throws Exception {
+        final String line = String.format(
+            "GET /next/%d HTTP/1.1", new SecureRandom().nextInt(10_000)
+        );
+        MatcherAssert.assertThat(
+            "Pipelined request was not answered after a take read an undeclared body",
+            new MkDialog(
+                new TkReadAlways(
+                    req -> new RsText(req.head().iterator().next())
+                )
+            ).output(
+                client -> {
+                    client.send(
+                        "POST /undeclared HTTP/1.1", BkBasicTest.HOST, "",
+                        line, BkBasicTest.HOST, "Connection: close", "", ""
+                    );
+                    return client.rest();
+                }
+            ),
+            Matchers.endsWith(line)
         );
     }
 
