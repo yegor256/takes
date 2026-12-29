@@ -75,6 +75,21 @@ final class RsPrintTest {
     }
 
     @Test
+    void printsNonAsciiHeaderValue() throws Exception {
+        final Printable response = new RsPrint(
+            new RsWithHeader(
+                "Content-Disposition",
+                "attachment; filename=\"café.txt\""
+            )
+        );
+        MatcherAssert.assertThat(
+            "must print a response with a non-ASCII header value",
+            response.printHead(),
+            Matchers.containsString("filename=\"café.txt\"")
+        );
+    }
+
+    @Test
     void printsResponsePartsAsStrings() throws Exception {
         MatcherAssert.assertThat(
             "must print every response part as a string",

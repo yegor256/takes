@@ -40,10 +40,13 @@ import org.takes.Response;
 public final class RsWithHeader extends RsWrap {
 
     /**
-     * Pattern for all other lines in the head.
+     * Pattern for all other lines in the head. The value part accepts
+     * the printable ASCII characters and the non-ASCII ones, because
+     * RFC 7230 defines <a href="https://datatracker.ietf.org/doc/html/rfc7230#section-3.2">field-content</a>
+     * as VCHAR or obs-text, and obs-text are the octets above 0x7F.
      */
     private static final Pattern HEADER = Pattern.compile(
-        "[a-zA-Z0-9\\-]+:\\p{Print}+"
+        "[a-zA-Z0-9\\-]+:[\\p{Print}\\x80-\\uFFFF]+"
     );
 
     /**
