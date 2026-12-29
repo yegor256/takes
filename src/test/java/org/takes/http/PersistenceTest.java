@@ -192,4 +192,21 @@ final class PersistenceTest {
             Matchers.is(false)
         );
     }
+
+    @Test
+    void closesWhenResponseDeclaresTransferEncoding() throws Exception {
+        MatcherAssert.assertThat(
+            "Connection was kept after a response declaring Transfer-Encoding",
+            new Persistence(
+                new RqFake(
+                    Arrays.asList("GET /proxied?n=8 HTTP/1.1", "Host: p"), ""
+                ),
+                new RsWithHeader(
+                    new RsText("already decoded ✗"),
+                    "Transfer-Encoding", "chunked"
+                )
+            ).value(),
+            Matchers.is(false)
+        );
+    }
 }

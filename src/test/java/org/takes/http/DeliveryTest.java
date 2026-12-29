@@ -133,18 +133,16 @@ final class DeliveryTest {
     }
 
     @Test
-    void trustsBodyDeclaredChunked() throws Exception {
+    void doubtsBodyDeclaredChunked() throws Exception {
         MatcherAssert.assertThat(
-            "Body sent under Transfer-Encoding was not trusted",
+            "Body sent under Transfer-Encoding was found exact",
             new Delivery(
                 new RsWithHeader(
-                    new RsWithoutHeader(
-                        new RsText("chunked ✓ body"), "Content-Length"
-                    ),
+                    new RsText("chunked ✗ unchecked"),
                     "Transfer-Encoding", "chunked"
                 )
             ).exact(new ByteArrayOutputStream()),
-            Matchers.is(true)
+            Matchers.is(false)
         );
     }
 

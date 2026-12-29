@@ -25,13 +25,10 @@ import org.takes.rs.RsStatus;
  * Content-Length otherwise. It then tells whether the body was exactly
  * the declared one, and when it was not, the connection must be closed
  * even though the head has already promised to keep it. A body sent
- * under Transfer-Encoding delimits itself and is printed as it is.</p>
+ * under Transfer-Encoding is printed as it is and never taken for exact,
+ * since its coding is not checked here.</p>
  *
  * @since 1.20
- * @todo #1748:30min Check the framing of a chunked response too. A body
- *  sent under Transfer-Encoding: chunked is trusted to be encoded by the
- *  take, so one that is not, or that goes on after its last chunk, still
- *  puts a kept connection out of step.
  */
 final class Delivery {
 
@@ -76,7 +73,7 @@ final class Delivery {
             );
         } else {
             print.printBody(output);
-            exact = true;
+            exact = false;
         }
         return exact;
     }
