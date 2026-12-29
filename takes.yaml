@@ -1,12 +1,13 @@
 ---
 - added: 8
-  cycles: 1
+  cycles: 2
   deleted: 8
+  error: deadlock; recursive locking
   inserted: 8
-  seconds: 500.345392386
+  seconds: 216.037688924
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-28 04:02:37.797635391 Z
+  when: 2026-12-29 04:05:31.678262037 Z
 - _id: 1
   _job: 17792286313
   _time: 2025-09-17 08:57:08.019374483 Z
@@ -76663,18 +76664,18 @@
   _job: 28918418014
   _time: 2026-07-08 04:54:06.887150272 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 718
-  closures_were_checked: 1695
+  assignees_were_scanned: 821
+  closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 25098278211
+  events_were_scanned: 31621979350
   issues_were_scanned: 0
-  labels_were_scanned: 609
+  labels_were_scanned: 754
   latest_issue_was_found: 1463
   merges_were_scanned: 0
-  min_issue_was_found: 0
-  min_pull_was_found: 1165
+  min_issue_was_found: 1117
+  min_pull_was_found: 1166
   repository: 28924109
-  types_were_scanned: 491
+  types_were_scanned: 609
   what: iterate
   where: github
 - _id: 20665
@@ -88958,18 +88959,6 @@
   total_stars: 878
   what: dimensions-of-terrain
   when: 2026-12-25 03:58:01.425372861 Z
-- _id: 21519
-  _job: 120619
-  _time: 2026-12-25 04:02:48.501098647 Z
-  _version: 0.19.16/0.61.1/0.17.23
-  analyzers: 18
-  text: |-
-    The average number of builds per week (220.1) is decreasing (R=-0.22).
-    The average number of commits per week (9.6) is decreasing (R=-0.33).
-    The average number of releases per month (0.4) is decreasing (R=-0.13).
-    The average monthly turnover (4.0 developers) is decreasing (R=-0.19).
-  what: assessment
-  when: 2026-12-25 04:02:48.523788397 Z
 - _id: 21520
   _job: 51893074360
   _time: 2026-12-26 03:57:26.841637377 Z
@@ -89066,6 +89055,7 @@
   issue: 1848
   repository: 28924109
   review: 2026-11-17 11:50:50.000000000 Z
+  review_comments: 2
   succeeded_builds: 8
   suggestions: 1
   what: pull-was-merged
@@ -89091,6 +89081,7 @@
   issue: 1854
   repository: 28924109
   review: 2026-11-21 23:03:54.000000000 Z
+  review_comments: 0
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
@@ -89115,6 +89106,7 @@
   is_human: 0
   issue: 1862
   repository: 28924109
+  review_comments: 0
   succeeded_builds: 11
   suggestions: 0
   what: pull-was-merged
@@ -89140,6 +89132,7 @@
   issue: 1865
   repository: 28924109
   review: 2026-12-21 11:10:44.000000000 Z
+  review_comments: 0
   succeeded_builds: 9
   suggestions: 0
   what: pull-was-merged
@@ -89165,6 +89158,7 @@
   issue: 1871
   repository: 28924109
   review: 2026-12-11 13:47:19.000000000 Z
+  review_comments: 0
   succeeded_builds: 11
   suggestions: 0
   what: pull-was-merged
@@ -89189,6 +89183,7 @@
   is_human: 1
   issue: 1872
   repository: 28924109
+  review_comments: 0
   succeeded_builds: 10
   suggestions: 0
   what: pull-was-merged
@@ -89241,5 +89236,157 @@
   suggestions: 0
   what: pull-was-closed
   when: 2026-12-27 22:09:15.000000000 Z
+  where: github
+  who: 526301
+- _id: 21534
+  _job: 121789
+  _time: 2026-12-28 04:03:03.200146322 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  analyzers: 18
+  text: |-
+    The average number of builds per week (220.1) is decreasing (R=-0.22).
+    The average number of commits per week (9.6) is decreasing (R=-0.33).
+    The average number of releases per month (0.4) is decreasing (R=-0.13).
+    The average monthly turnover (4.0 developers) is decreasing (R=-0.19).
+  what: assessment
+  when: 2026-12-28 04:03:03.224201032 Z
+- _id: 21535
+  _job: 52445421619
+  _time: 2026-12-29 04:02:00.840681093 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: 1887-cap-overflow
+  details: The pull request yegor256/takes#1888 has been opened by @imanhaikal.
+  event_id: 25182332475
+  event_type: PullRequestEvent
+  is_human: 1
+  issue: 1888
+  repository: 28924109
+  what: pull-was-opened
+  when: 2026-12-28 15:18:10.000000000 Z
+  where: github
+  who: 74957143
+- _id: 21536
+  _job: 52445421619
+  _time: 2026-12-29 04:02:02.681994144 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/takes#1887 has been opened by @yegor256.
+  event_id: 25157400938
+  event_type: IssuesEvent
+  is_human: 1
+  issue: 1887
+  repository: 28924109
+  what: issue-was-opened
+  when: 2026-12-28 11:26:06.000000000 Z
+  where: github
+  who: 526301
+- _id: 21537
+  _job: 52445421619
+  _time: 2026-12-29 04:02:03.480602000 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/takes#993 has been closed by @yegor256.
+  event_id: 25136115562
+  event_type: IssuesEvent
+  is_human: 1
+  issue: 993
+  repository: 28924109
+  what: issue-was-closed
+  when: 2026-12-28 07:51:11.000000000 Z
+  where: github
+  who: 526301
+- _id: 21538
+  _job: 52445421619
+  _time: 2026-12-29 04:02:03.637415040 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 4
+  commits: 2
+  details: The pull request yegor256/takes#1822 has been reviewed by @yegor256 with
+    75 HoC and 4 comments.
+  event_id: 25136096260
+  event_type: PullRequestReviewEvent
+  files: 3
+  hoc: 75
+  is_human: 1
+  issue: 1822
+  repository: 28924109
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 07:50:57.000000000 Z
+  where: github
+  who: 526301
+- _id: 21539
+  _job: 52445421619
+  _time: 2026-12-29 04:02:38.294101498 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: fix/993-ftremote-https
+  comments: 4
+  comments_appreciated: 0
+  comments_by_author: 4
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, yegor256/takes#1822 has been "pull-was-merged".
+  failed_builds: 0
+  files: 3
+  hoc: 75
+  is_human: 1
+  issue: 1822
+  repository: 28924109
+  review: 2026-11-06 13:50:24.000000000 Z
+  succeeded_builds: 9
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 07:51:07.000000000 Z
+  where: github
+  who: 526301
+- _id: 21540
+  _job: 52445421619
+  _time: 2026-12-29 04:03:44.928285699 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  total_active_contributors: 2
+  total_commits: 4055
+  total_contributors: 93
+  total_files: 608
+  total_forks: 221
+  total_issues: 773
+  total_pulls: 1112
+  total_releases: 159
+  total_repositories: 1
+  total_stars: 878
+  what: dimensions-of-terrain
+  when: 2026-12-29 04:03:44.865760133 Z
+- _id: 21541
+  _job: 52445421619
+  _time: 2026-12-29 04:03:53.822551211 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: 'We found out that the user #74957143 is known in GitHub as @imanhaikal.'
+  is_human: 1
+  name: imanhaikal
+  what: who-has-name
+  when: 2026-12-29 04:03:53.826262917 Z
+  where: github
+  who: 74957143
+- _id: 21542
+  _job: 52445421619
+  _time: 2026-12-29 04:03:56.020455177 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: renovate/reviewdog-action-actionlint-1.x
+  details: The missing pull yegor256/takes#1885 has been opened by @renovate[bot].
+  is_human: 0
+  issue: 1885
+  repository: 28924109
+  what: pull-was-opened
+  when: 2026-12-27 20:16:27.000000000 Z
+  where: github
+  who: 29139614
+- _id: 21543
+  _job: 52445421619
+  _time: 2026-12-29 04:03:56.620650162 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The missing issue yegor256/takes#1886 has been opened by @yegor256.
+  is_human: 1
+  issue: 1886
+  repository: 28924109
+  what: issue-was-opened
+  when: 2026-12-27 23:40:15.000000000 Z
   where: github
   who: 526301
