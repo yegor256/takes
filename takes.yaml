@@ -2,12 +2,11 @@
 - added: 8
   cycles: 2
   deleted: 8
-  error: deadlock; recursive locking
   inserted: 8
-  seconds: 216.037688924
+  seconds: 366.32304306
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-29 04:05:31.678262037 Z
+  when: 2026-12-30 04:00:19.356064247 Z
 - _id: 1
   _job: 17792286313
   _time: 2025-09-17 08:57:08.019374483 Z
@@ -76664,18 +76663,18 @@
   _job: 28918418014
   _time: 2026-07-08 04:54:06.887150272 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 821
-  closures_were_checked: 0
+  assignees_were_scanned: 957
+  closures_were_checked: 603
   earliest_issue_was_found: 1
-  events_were_scanned: 31621979350
+  events_were_scanned: 25394955141
   issues_were_scanned: 0
-  labels_were_scanned: 754
+  labels_were_scanned: 994
   latest_issue_was_found: 1463
   merges_were_scanned: 0
-  min_issue_was_found: 1117
-  min_pull_was_found: 1166
+  min_issue_was_found: 1121
+  min_pull_was_found: 1167
   repository: 28924109
-  types_were_scanned: 609
+  types_were_scanned: 735
   what: iterate
   where: github
 - _id: 20665
@@ -89024,18 +89023,6 @@
   total_stars: 878
   what: dimensions-of-terrain
   when: 2026-12-27 03:59:36.428842605 Z
-- _id: 21525
-  _job: 121049
-  _time: 2026-12-27 04:00:07.113421647 Z
-  _version: 0.19.16/0.61.1/0.17.23
-  analyzers: 18
-  text: |-
-    The average number of builds per week (220.1) is decreasing (R=-0.22).
-    The average number of commits per week (9.6) is decreasing (R=-0.33).
-    The average number of releases per month (0.4) is decreasing (R=-0.13).
-    The average monthly turnover (4.0 developers) is decreasing (R=-0.19).
-  what: assessment
-  when: 2026-12-27 04:00:07.136941346 Z
 - _id: 21526
   _job: 52220093935
   _time: 2026-12-28 03:55:09.581971945 Z
@@ -89332,6 +89319,7 @@
   issue: 1822
   repository: 28924109
   review: 2026-11-06 13:50:24.000000000 Z
+  review_comments: 0
   succeeded_builds: 9
   suggestions: 0
   what: pull-was-merged
@@ -89390,3 +89378,75 @@
   when: 2026-12-27 23:40:15.000000000 Z
   where: github
   who: 526301
+- _id: 21544
+  _job: 122269
+  _time: 2026-12-29 04:05:57.502747835 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  analyzers: 18
+  text: |-
+    The average number of builds per week (220.1) is decreasing (R=-0.22).
+    The average number of commits per week (9.6) is decreasing (R=-0.33).
+    The average number of releases per month (0.4) is decreasing (R=-0.13).
+    The average monthly turnover (5.0 developers) is staying still.
+  what: assessment
+  when: 2026-12-29 04:05:57.521529298 Z
+- _id: 21545
+  _job: 52674525535
+  _time: 2026-12-30 03:54:58.375751406 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: renovate/org.codehaus.mojo-license-maven-plugin-2.x
+  comments: 3
+  comments_appreciated: 1
+  comments_by_author: 0
+  comments_by_reviewers: 3
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, yegor256/takes#1863 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 2
+  is_human: 0
+  issue: 1863
+  repository: 28924109
+  review: 2026-12-30 02:52:42.000000000 Z
+  succeeded_builds: 9
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-30 03:33:16.000000000 Z
+  where: github
+  who: 8086956
+- _id: 21546
+  _job: 52674525535
+  _time: 2026-12-30 03:55:21.496228642 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: renovate/reviewdog-action-actionlint-1.x
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, yegor256/takes#1885 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 2
+  is_human: 0
+  issue: 1885
+  repository: 28924109
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-27 22:04:50.000000000 Z
+  where: github
+  who: 29139614
+- _id: 21547
+  _job: 52674525535
+  _time: 2026-12-30 03:59:01.706133879 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/takes#1889 has been earlier opened by @inf1mum.
+  issue: 1889
+  repository: 28924109
+  what: issue-was-opened
+  when: 2026-12-29 15:01:19.000000000 Z
+  where: github
+  who: 8135225
