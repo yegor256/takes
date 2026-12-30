@@ -15,11 +15,11 @@
  *
  * <pre> public class TkSaveFile implements Take {
  *   &#64;Override
- *   public Response act(final Request req) {
+ *   public Response act(final Request req) throws IOException {
  *     final InputStream content =
- *       new RqMtBase(req).part("file").body();
+ *       new RqMtSmart(new RqMtBase(req)).single("file").body();
  *     // save content to whenever you want
- *     return new RsForward(new RqHref(req).href());
+ *     return new RsForward(new RqHref.Base(req).href());
  *   }
  * }</pre>
  *
@@ -33,9 +33,9 @@
  *
  * <pre> public class TkLoadFile implements Take {
  *   &#64;Override
- *   public Response act(final Request req) {
+ *   public Response act(final Request req) throws IOException {
  *     final Iterable&lt;String&gt; param =
- *       new RqHref(req).href().param("name");
+ *       new RqHref.Base(req).href().param("name");
  *     if (!param.iterator().hasNext()) {
  *       throw new RsForward(
  *         new RsFlash("query param NAME is mandatory"),
