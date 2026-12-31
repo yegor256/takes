@@ -78,7 +78,9 @@ final class CapInputStream extends InputStream {
         if (this.more <= 0L) {
             seen = -1;
         } else {
-            seen = this.origin.read(buf, off, Math.min(len, (int) this.more));
+            seen = this.origin.read(
+                buf, off, (int) Math.min((long) len, this.more)
+            );
             this.more -= seen;
         }
         return seen;
