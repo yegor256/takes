@@ -3,10 +3,10 @@
   cycles: 2
   deleted: 8
   inserted: 8
-  seconds: 366.32304306
+  seconds: 237.958697988
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-30 04:00:19.356064247 Z
+  when: 2026-12-31 03:57:55.892246902 Z
 - _id: 1
   _job: 17792286313
   _time: 2025-09-17 08:57:08.019374483 Z
@@ -76663,18 +76663,18 @@
   _job: 28918418014
   _time: 2026-07-08 04:54:06.887150272 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 957
-  closures_were_checked: 603
+  assignees_were_scanned: 1118
+  closures_were_checked: 1346
   earliest_issue_was_found: 1
-  events_were_scanned: 25394955141
+  events_were_scanned: 31847292337
   issues_were_scanned: 0
-  labels_were_scanned: 994
+  labels_were_scanned: 1463
   latest_issue_was_found: 1463
   merges_were_scanned: 0
-  min_issue_was_found: 1121
-  min_pull_was_found: 1167
+  min_issue_was_found: 1133
+  min_pull_was_found: 1168
   repository: 28924109
-  types_were_scanned: 735
+  types_were_scanned: 826
   what: iterate
   where: github
 - _id: 20665
@@ -89409,6 +89409,7 @@
   issue: 1863
   repository: 28924109
   review: 2026-12-30 02:52:42.000000000 Z
+  review_comments: 0
   succeeded_builds: 9
   suggestions: 0
   what: pull-was-merged
@@ -89433,6 +89434,7 @@
   is_human: 0
   issue: 1885
   repository: 28924109
+  review_comments: 0
   succeeded_builds: 10
   suggestions: 0
   what: pull-was-merged
@@ -89444,9 +89446,80 @@
   _time: 2026-12-30 03:59:01.706133879 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue yegor256/takes#1889 has been earlier opened by @inf1mum.
+  is_human: 1
   issue: 1889
   repository: 28924109
   what: issue-was-opened
   when: 2026-12-29 15:01:19.000000000 Z
   where: github
   who: 8135225
+- _id: 21548
+  _job: 122603
+  _time: 2026-12-30 04:01:03.439612206 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  ac: 24
+  cost_of_qod: 2.3482471255444626
+  ev: 807
+  pv: 18109
+  qod: 344
+  qod_per_day: 16.45033503262167
+  qod_per_sec: 8.501604182659063e-06
+  start: *3
+  what: earned-value
+  when: 2026-12-30 04:01:03.439819393 Z
+- _id: 21549
+  _job: 52897086229
+  _time: 2026-12-31 03:54:01.613943059 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/takes#1892 has been opened by @yegor256.
+  event_id: 25493979647
+  event_type: IssuesEvent
+  is_human: 1
+  issue: 1892
+  repository: 28924109
+  what: issue-was-opened
+  when: 2026-12-30 20:24:39.000000000 Z
+  where: github
+  who: 526301
+- _id: 21550
+  _job: 52897086229
+  _time: 2026-12-31 03:55:24.618382298 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  total_active_contributors: 2
+  total_commits: 4057
+  total_contributors: 93
+  total_files: 608
+  total_forks: 221
+  total_issues: 775
+  total_pulls: 1114
+  total_releases: 159
+  total_repositories: 1
+  total_stars: 878
+  what: dimensions-of-terrain
+  when: 2026-12-31 03:55:24.551573812 Z
+- _id: 21551
+  _job: 52897086229
+  _time: 2026-12-31 03:55:56.492046631 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: fix/rsprint-non-ascii-header
+  details: The missing pull yegor256/takes#1890 has been opened by @inf1mum.
+  is_human: 1
+  issue: 1890
+  repository: 28924109
+  what: pull-was-opened
+  when: 2026-12-29 15:01:42.000000000 Z
+  where: github
+  who: 8135225
+- _id: 21552
+  _job: 52897086229
+  _time: 2026-12-31 03:55:57.278610915 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: renovate/org.apache.maven.plugins-maven-surefire-plugin-3.x
+  details: The missing pull yegor256/takes#1891 has been opened by @renovate[bot].
+  is_human: 0
+  issue: 1891
+  repository: 28924109
+  what: pull-was-opened
+  when: 2026-12-29 22:52:36.000000000 Z
+  where: github
+  who: 29139614
