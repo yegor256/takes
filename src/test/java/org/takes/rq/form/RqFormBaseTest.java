@@ -41,6 +41,30 @@ final class RqFormBaseTest {
     }
 
     @Test
+    void findsParamByPercentEncodedUppercaseName() throws IOException {
+        MatcherAssert.assertThat(
+            "Percent-encoded uppercase letter in name must be lowered as well",
+            new RqFormBase(
+                new RqFake("POST", "/ HTTP/1.1", "%4Eame=Alice")
+            ).param("Name"),
+            Matchers.contains("Alice")
+        );
+    }
+
+    @Test
+    void mergesParamsWithEquivalentNames() throws IOException {
+        MatcherAssert.assertThat(
+            "Literal and percent-encoded forms of a name must be the same param",
+            new RqFormBase(
+                new RqFake(
+                    "POST", "/ HTTP/1.1", "Name=Alice&%4Eame=Bob&%6eame=Carol"
+                )
+            ).param("name"),
+            Matchers.contains("Alice", "Bob", "Carol")
+        );
+    }
+
+    @Test
     void sameInstance() throws IOException {
         final RqForm req = new RqFormBase(
             new RqBuffered(
