@@ -154,7 +154,7 @@ public interface RqHref extends Request {
                     new FormattedText(
                         "%s://%s/",
                         full.getScheme(),
-                        full.getHost()
+                        full.getRawAuthority()
                     )
                 ).asString()
             );
