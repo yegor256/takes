@@ -75,6 +75,42 @@ final class RsPrintTest {
     }
 
     @Test
+    void printsNonAsciiHeaderValue() throws Exception {
+        final Printable response = new RsPrint(
+            new RsWithHeader(
+                "Content-Disposition",
+                "attachment; filename=\"café😀.txt\""
+            )
+        );
+        MatcherAssert.assertThat(
+            "must print a response with a non-ASCII header value",
+            response.printHead(),
+            Matchers.containsString("filename=\"café😀.txt\"")
+        );
+    }
+
+    @Test
+    void failsOnLoneSurrogateInHeader() {
+        final String header = String.format(
+            "X-Broken: surrogate %s",
+            String.valueOf((char) 0xD800)
+        );
+        final Printable response = new RsPrint(
+            new RsSimple(
+                new IterableOf<>(
+                    "HTTP/1.1 200 OK",
+                    header
+                ),
+                ""
+            )
+        );
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            response::printHead
+        );
+    }
+
+    @Test
     void printsResponsePartsAsStrings() throws Exception {
         MatcherAssert.assertThat(
             "must print every response part as a string",
