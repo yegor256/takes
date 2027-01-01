@@ -18,6 +18,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.cactoos.bytes.BytesOf;
 import org.cactoos.text.Joined;
@@ -35,6 +36,7 @@ import org.takes.rq.RqPrint;
 import org.takes.rq.RqSocket;
 import org.takes.rs.ResponseOf;
 import org.takes.rs.RsText;
+import org.takes.rs.RsWithStatus;
 import org.takes.tk.TkText;
 
 /**
@@ -269,6 +271,99 @@ final class BkBasicTest {
             "Chunked body must end without waiting for the socket to close",
             body.toString(),
             Matchers.equalTo(text)
+        );
+    }
+
+    @Test
+    void sendsResponseBeforeUnreadBodyArrives() throws Exception {
+        final String text = "Too large!";
+        final ByteArrayOutputStream output = new ByteArrayOutputStream();
+        try (ServerSocket server = new ServerSocket(0)) {
+            new Thread(
+                () -> {
+                    try {
+                        new BkBasic(
+                            req -> new RsWithStatus(
+                                new RsText(text),
+                                HttpURLConnection.HTTP_ENTITY_TOO_LARGE
+                            )
+                        ).accept(server.accept());
+                    } catch (final IOException exception) {
+                        throw new IllegalStateException(exception);
+                    }
+                }
+            ).start();
+            try (
+                Socket socket = new Socket(
+                    InetAddress.getLoopbackAddress(),
+                    server.getLocalPort()
+                );
+                InputStream input = socket.getInputStream()
+            ) {
+                socket.setSoTimeout(3000);
+                socket.getOutputStream().write(
+                    new Joined(
+                        BkBasicTest.CRLF,
+                        BkBasicTest.POST,
+                        BkBasicTest.HOST,
+                        "Content-Length: 10000000",
+                        "",
+                        "start"
+                    ).asString().getBytes(StandardCharsets.UTF_8)
+                );
+                final byte[] buffer = new byte[4096];
+                for (
+                    int count = input.read(buffer);
+                    count != -1;
+                    count = input.read(buffer)
+                ) {
+                    output.write(buffer, 0, count);
+                    if (output.toString(StandardCharsets.UTF_8).endsWith(text)) {
+                        break;
+                    }
+                }
+            }
+        }
+        MatcherAssert.assertThat(
+            "Response must arrive before the declared body is sent",
+            output.toString(StandardCharsets.UTF_8),
+            Matchers.endsWith(text)
+        );
+    }
+
+    @Test
+    void closesConnectionWhenUnreadBodyIsTooLarge() throws Exception {
+        final AtomicInteger calls = new AtomicInteger();
+        try (
+            MkSocket socket = new MkSocket(
+                new ByteArrayInputStream(
+                    new BytesOf(
+                        new Joined(
+                            BkBasicTest.CRLF,
+                            BkBasicTest.POST,
+                            BkBasicTest.HOST,
+                            "Content-Length: 100000",
+                            "",
+                            "x".repeat(100_000).concat("GET / HTTP/1.1"),
+                            BkBasicTest.HOST,
+                            "",
+                            ""
+                        )
+                    ).asBytes()
+                )
+            )
+        ) {
+            new BkBasic(
+                req -> {
+                    calls.incrementAndGet();
+                    return new RsText("refused");
+                }
+            ).accept(socket);
+        }
+        MatcherAssert.assertThat(
+            "Connection must not be reused after a large unread body",
+            calls.get(),
+            Matchers.equalTo(1)
         );
     }
 

@@ -41,8 +41,10 @@ import org.takes.rs.RsWithStatus;
  * <p>Key features:</p>
  * <ul>
  * <li>Handles keep-alive connections by processing multiple requests
- * on the same socket, consuming the body of each one in full so that the
- * next request is read from the start of its own request line</li>
+ * on the same socket: the response is flushed first, then up to 64 KiB of
+ * the request body left unread by the take is consumed, so that the next
+ * request is read from the start of its own request line; when the unread
+ * body is larger, the connection is closed instead of reused</li>
  * <li>Automatically adds socket information headers (local/remote address
  * and port)</li>
  * <li>Provides comprehensive exception handling with appropriate HTTP
@@ -112,7 +114,7 @@ public final class BkBasic implements Back {
 
     private boolean exchange(final InputStream input, final Socket socket,
         final OutputStream output) throws IOException {
-        boolean reusable = true;
+        boolean reusable;
         try {
             final Request live = BkBasic.addSocketHeaders(
                 new RqLive(input),
@@ -122,30 +124,35 @@ public final class BkBasic implements Back {
                 new RqLengthAware(live)
             ).body();
             this.print(new RequestOf(live, () -> body), output);
-            BkBasic.skipUnreadBody(live, body);
+            output.flush();
+            reusable = BkBasic.drained(live, body);
         } catch (final HttpException ex) {
             new RsPrint(BkBasic.failure(ex, ex.code())).print(output);
             output.flush();
             BkBasic.linger(input);
             reusable = false;
         }
-        output.flush();
         return reusable;
     }
 
-    private static void skipUnreadBody(final Request req,
+    private static boolean drained(final Request req,
         final InputStream body) throws IOException {
         final RqHeaders headers = new RqHeaders.Base(req);
+        boolean done = true;
         if (
             headers.header("Content-Length").iterator().hasNext()
                 || headers.header("Transfer-Encoding").iterator().hasNext()
         ) {
             final byte[] buf = new byte[8192];
+            long total = 0L;
             int count = body.read(buf);
-            while (count >= 0) {
+            while (count >= 0 && total <= 64L * 1024L) {
+                total += count;
                 count = body.read(buf);
             }
+            done = count < 0;
         }
+        return done;
     }
 
     private static void linger(final InputStream input) throws IOException {
