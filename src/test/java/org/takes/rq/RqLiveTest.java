@@ -70,9 +70,30 @@ final class RqLiveTest {
     }
 
     @Test
+    void keepsLatinOneOctetsInHeaderValue() throws IOException {
+        MatcherAssert.assertThat(
+            "Header value sent as ISO-8859-1 octets must be decoded exactly",
+            new RqHeaders.Base(
+                new RqLive(
+                    new InputStreamOf(
+                        new Joined(
+                            RqLiveTest.CRLF,
+                            "GET /latin HTTP/1.1",
+                            "X-Acting-User: Bénédicte",
+                            "",
+                            ""
+                        ).toString().getBytes(StandardCharsets.ISO_8859_1)
+                    )
+                )
+            ).header("X-Acting-User"),
+            Matchers.hasItem("Bénédicte")
+        );
+    }
+
+    @Test
     void acceptsUtfEightFileNameInHeader() throws IOException {
         MatcherAssert.assertThat(
-            "Header with non-ASCII file name must not be rejected",
+            "UTF-8 octets of the file name must round-trip through the decoded header value",
             new RqHeaders.Base(
                 new RqLive(
                     new InputStreamOf(
@@ -86,7 +107,12 @@ final class RqLiveTest {
                     )
                 )
             ).header("Content-Disposition"),
-            Matchers.hasItem("filename=\"teść.txt\"")
+            Matchers.hasItem(
+                new String(
+                    "filename=\"teść.txt\"".getBytes(StandardCharsets.UTF_8),
+                    StandardCharsets.ISO_8859_1
+                )
+            )
         );
     }
 
