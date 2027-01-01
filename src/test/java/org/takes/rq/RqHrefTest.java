@@ -154,6 +154,44 @@ final class RqHrefTest {
     }
 
     @Test
+    void extractsHomeWithPort() throws IOException {
+        MatcherAssert.assertThat(
+            "Smart href must keep the port of the Host header in the home URL",
+            new RqHref.Smart(
+                new RqHref.Base(
+                    new RqFake(
+                        Arrays.asList(
+                            "GET /bye?extra=343",
+                            "Host: localhost:8080"
+                        ),
+                        ""
+                    )
+                )
+            ).home(),
+            Matchers.hasToString("http://localhost:8080/")
+        );
+    }
+
+    @Test
+    void extractsHomeWithUnderscoreHost() throws IOException {
+        MatcherAssert.assertThat(
+            "Smart href must keep an underscore host name in the home URL",
+            new RqHref.Smart(
+                new RqHref.Base(
+                    new RqFake(
+                        Arrays.asList(
+                            "GET /bye?extra=343",
+                            "Host: my_app:8080"
+                        ),
+                        ""
+                    )
+                )
+            ).home(),
+            Matchers.hasToString("http://my_app:8080/")
+        );
+    }
+
+    @Test
     void extractsHomeWithProtocol() throws IOException {
         MatcherAssert.assertThat(
             "Smart href must extract HTTPS home URL when forwarded protocol is present",
