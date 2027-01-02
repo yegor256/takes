@@ -43,7 +43,7 @@
  *         "/files"
  *       );
  *     }
- *     // continue normal operations
+ *     return new RsText(param.iterator().next());
  *   }
  * }</pre>
  *
