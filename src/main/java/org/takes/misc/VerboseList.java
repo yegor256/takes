@@ -191,6 +191,16 @@ public final class VerboseList<T> implements List<T> {
         }
     }
 
+    @Override
+    public boolean equals(final Object other) {
+        return this.origin.equals(other);
+    }
+
+    @Override
+    public int hashCode() {
+        return this.origin.hashCode();
+    }
+
     private IndexOutOfBoundsException wrapException(
         final IndexOutOfBoundsException cause) {
         final IndexOutOfBoundsException exc =
