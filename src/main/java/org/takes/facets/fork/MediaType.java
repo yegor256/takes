@@ -36,6 +36,14 @@ final class MediaType implements Comparable<MediaType> {
     private static final Pattern NON_DIGITS = Pattern.compile("[^0-9\\.]");
 
     /**
+     * Pattern matching a quality value of zero among parameters.
+     */
+    private static final Pattern ZERO_QUALITY = Pattern.compile(
+        "(?:^|;)\\s*q=0(?:\\.0*)?\\s*(?:;|$)",
+        Pattern.CASE_INSENSITIVE
+    );
+
+    /**
      * Priority.
      */
     private final Unchecked<Double> prio;
@@ -51,6 +59,11 @@ final class MediaType implements Comparable<MediaType> {
     private final Unchecked<String> low;
 
     /**
+     * Is its quality value zero?
+     */
+    private final Unchecked<Boolean> zero;
+
+    /**
      * Ctor.
      *
      * @param text Text to parse
@@ -64,6 +77,9 @@ final class MediaType implements Comparable<MediaType> {
         );
         this.low = new Unchecked<>(
             new Sticky<>(() -> MediaType.lowPart(text))
+        );
+        this.zero = new Unchecked<>(
+            new Sticky<>(() -> MediaType.zeroQuality(text))
         );
     }
 
@@ -94,6 +110,40 @@ final class MediaType implements Comparable<MediaType> {
             && (this.low.value().equals(star)
             || type.low.value().equals(star)
             || this.low.value().equals(type.low.value()));
+    }
+
+    /**
+     * Is it marked as "not acceptable", with a quality value of zero?
+     *
+     * @return TRUE if it is
+     */
+    boolean rejected() {
+        return this.zero.value();
+    }
+
+    /**
+     * How specific is it?
+     *
+     * @return Zero for any type, one for any subtype, two for an exact type
+     */
+    int specificity() {
+        final String star = "*";
+        final int specificity;
+        if (this.high.value().equals(star)) {
+            specificity = 0;
+        } else if (this.low.value().equals(star)) {
+            specificity = 1;
+        } else {
+            specificity = 2;
+        }
+        return specificity;
+    }
+
+    private static boolean zeroQuality(final String text) {
+        final List<Text> parts = MediaType.split(text);
+        return parts.size() > 1 && MediaType.ZERO_QUALITY.matcher(
+            new UncheckedText(parts.get(1)).asString()
+        ).find();
     }
 
     private static List<Text> split(final String text) {

@@ -90,6 +90,26 @@ final class MediaTypes {
     }
 
     /**
+     * Accepts any of these types, when this is a list of an "Accept" header?
+     *
+     * <p>A quality value of zero means "not acceptable". The most specific of
+     * the matching types decides, see RFC 9110, sections 12.4.2 and 12.5.1.</p>
+     *
+     * @param types Types
+     * @return TRUE if at least one of these types is acceptable
+     */
+    boolean accepts(final MediaTypes types) {
+        boolean accepts = false;
+        for (final MediaType type : types.list) {
+            if (this.accepts(type)) {
+                accepts = true;
+                break;
+            }
+        }
+        return accepts;
+    }
+
+    /**
      * Merge with this one.
      *
      * @param types Types
@@ -124,5 +144,18 @@ final class MediaTypes {
             }
         }
         return list;
+    }
+
+    private boolean accepts(final MediaType type) {
+        boolean accepts = false;
+        int best = -1;
+        for (final MediaType mine : this.list) {
+            if (mine.matches(type) && mine.specificity() >= best) {
+                accepts = !mine.rejected()
+                    || accepts && mine.specificity() == best;
+                best = mine.specificity();
+            }
+        }
+        return accepts;
     }
 }
