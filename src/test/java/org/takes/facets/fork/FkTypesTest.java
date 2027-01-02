@@ -95,4 +95,56 @@ final class FkTypesTest {
             Matchers.is(true)
         );
     }
+
+    @Test
+    void doesNotMatchTypeWithZeroQuality() throws Exception {
+        MatcherAssert.assertThat(
+            "FkTypes must not match a type rejected by the client with q=0",
+            new FkTypes("application/json", new RsEmpty()).route(
+                new RqWithHeader(
+                    new RqFake(), "Accept", "application/json;q=0,text/plain"
+                )
+            ).has(),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
+    void doesNotMatchRejectedTypeThroughWildcard() throws Exception {
+        MatcherAssert.assertThat(
+            "FkTypes must not let a wildcard override a more specific q=0",
+            new FkTypes("text/html", new RsEmpty()).route(
+                new RqWithHeader(
+                    new RqFake(), "Accept", "*/*;q=0.1,text/*,text/html;q=0.0"
+                )
+            ).has(),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
+    void matchesExactTypeWhenWildcardIsRejected() throws Exception {
+        MatcherAssert.assertThat(
+            "FkTypes must match an exact type when only the others are rejected",
+            new FkTypes("text/html", new RsEmpty()).route(
+                new RqWithHeader(
+                    new RqFake(), "Accept", "text/html;q=0.5,*/*;q=0"
+                )
+            ).has(),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void matchesTypeWithParameterOtherThanQuality() throws Exception {
+        MatcherAssert.assertThat(
+            "FkTypes must match a type with a parameter that is not a quality",
+            new FkTypes("application/json", new RsEmpty()).route(
+                new RqWithHeader(
+                    new RqFake(), "Accept", "application/json;odata=verbose"
+                )
+            ).has(),
+            Matchers.is(true)
+        );
+    }
 }
